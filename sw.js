@@ -1,8 +1,8 @@
 // ProbaFoot hors ligne : la page et la bibliothèque sont gardées sur l'appareil.
-// Page et grilles FDJ : réseau d'abord (toujours à jour), copie locale si pas de réseau.
+// Page et données (grilles, bilan, archives) : réseau d'abord (toujours à jour), copie locale si pas de réseau.
 // Le reste (bibliothèque, icônes) : copie locale d'abord.
-const VERSION = "probafoot-eb4deaa835cc";
-const SHELL = ["./", "index.html", "bibliotheque.json", "grilles.json", "manifest.webmanifest",
+const VERSION = "probafoot-9fa66aea6429";
+const SHELL = ["./", "index.html", "bibliotheque.json", "grilles.json", "fiabilite.json", "archives.json", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-48.png"];
 
 self.addEventListener("install", (event) => {
@@ -32,7 +32,7 @@ self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
-  if (request.mode === "navigate" || url.pathname.endsWith("/grilles.json")) {
+  if (request.mode === "navigate" || /\/(grilles|fiabilite|archives)\.json$/.test(url.pathname)) {
     event.respondWith(networkFirst(request));
     return;
   }

@@ -51,7 +51,7 @@ header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 
 </style>
 <header class="top">
   <div class="brand">Proba<span>Foot</span> · Loto Foot</div>
-  <nav><a href="#bulletin">Bulletin</a><a href="#systeme">Système</a><a href="#resultats">Résultats</a><a href="#mes-grilles">Mes grilles</a></nav>
+  <nav><a href="#bulletin">Bulletin</a><a href="#systeme">Système</a><a href="#resultats">Résultats</a><a href="#mes-grilles">Mes grilles</a><a href="#fiabilite">Fiabilité</a></nav>
 </header>
 <header class="intro">
   <h1>Cochez vos pronostics, la page calcule vos chances</h1>
@@ -155,6 +155,13 @@ table.gains td{font-size:15px}.rng{display:block;font-size:12px;color:var(--mute
 .rc-list li.multi .tm::after{content:" · double";color:var(--mute);font-size:12px}.rc-list li.tri .tm::after{content:" · triple";color:var(--mute);font-size:12px}
 .rc-nav{display:flex;gap:8px;justify-content:space-between;position:sticky;bottom:0;background:var(--paper);padding:10px 0}
 .rc-nav .btn{flex:1}
+.chart-title{font-weight:600;margin:14px 0 0}.calib{position:relative;max-width:520px;margin:6px 0 4px}.calib svg{width:100%;height:auto;display:block;overflow:visible}
+.calib .grid{stroke:var(--line);stroke-width:1}.calib .diag{stroke:var(--mute);stroke-width:1.5}.calib .ci{stroke:var(--ink);stroke-width:2;stroke-linecap:round;opacity:.45}
+.calib .dot{fill:var(--ink);stroke:var(--paper);stroke-width:2;pointer-events:none}.calib .hit{fill:transparent;cursor:pointer}.calib .hit:hover+.dot,.calib .hit:focus+.dot{fill:var(--accent)}
+.calib text{fill:var(--mute);font-size:12px;font-family:inherit}.calib .ttl{fill:var(--ink);font-size:13px;font-weight:600}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--paper);font-size:13px;line-height:1.35;padding:6px 9px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-115%)}
+.fiab-grille{border-top:1px solid var(--line);padding:10px 0}.fiab-grille h4{margin:0 0 4px;font-size:15px}
+details.tbl summary{cursor:pointer;font-size:14px;color:var(--mute);margin:6px 0}
 .gaps{margin:4px 0 8px;padding-left:20px}.gaps li{font-size:14px;margin:4px 0}.gaps .ok{font-weight:700}
 </style>
 <aside class="side">
@@ -236,6 +243,15 @@ textarea.copy{width:100%;min-height:140px;margin-top:10px;border:1px solid var(-
 .it .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:end}
 .badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--soft);margin-left:6px}
 </style>
+<section class="wide" id="fiabilite" aria-labelledby="t-fiab">
+  <div class="card">
+    <h2 id="t-fiab">Fiabilité : nos chiffres vérifiés</h2>
+    <p class="lead">Ce que ProbaFoot annonce, comparé à ce qui s'est réellement passé, sur des matchs qui n'ont pas servi à le régler.</p>
+    <div id="fiab-body"><p class="small mute">Chargement…</p></div>
+    <h3 style="margin-top:20px">Les vraies grilles Loto Foot suivies</h3>
+    <div id="fiab-grilles"><p class="small mute">Chargement…</p></div>
+  </div>
+</section>
 <section class="wide" id="mes-grilles" aria-labelledby="t-mes">
   <div class="card">
     <h2 id="t-mes">Mes grilles</h2>
@@ -1230,6 +1246,47 @@ footer p{max-width:80ch}
     };
   }
 
+  // ------------------------------------------------------------ bilan d'une grille jouée (archives)
+  // record : grille archivée par la tâche du matin — cotes c et répartition r du dernier relevé avant la clôture,
+  // résultat res de chaque match (« 1 », « N », « 2 », ou « A » si annulé : juste pour tous), rapports officiels
+  // [{bons, gagnants, gain}]. Renvoie : favoris gagnants contre attendus, probabilité du résultat, et pour chaque
+  // ligne des rapports les gagnants et le gain prévus par l'estimation (mises totales déduites des rangs 2 et suivants).
+  const RES_INDEX = { "1": 0, N: 1, "2": 2 };
+  function archiveCheck(formula, record) {
+    const matchs = record.matchs || [];
+    const n = matchs.length;
+    const probs = matchs.map((m) => (validOdds(m.c) ? probsFromOdds(m.c) : DEFAULT_PROBS.slice()));
+    const res = matchs.map((m) => RES_INDEX[m.res]);
+    let counted = 0, favCorrect = 0, favExpected = 0, logProb = 0, surprises = 0, surprisesExpected = 0;
+    probs.forEach((p, i) => {
+      const k = res[i];
+      if (k === undefined) return;
+      counted++;
+      const f = p.indexOf(Math.max(...p));
+      favExpected += p[f];
+      surprisesExpected += 1 - p[f];
+      if (f === k) favCorrect++; else surprises++;
+      logProb += Math.log(p[k]);
+    });
+    const central = crowdCentral(matchs.map((m) => m.r));
+    const errProbs = matchs.map((m, i) => (res[i] === undefined ? 0 : 1 - (central[i] || probs[i])[res[i]]));
+    const players = poissonBinomial(errProbs);
+    const shares = RANK_SHARES[formula.code] || [];
+    const rows = (record.rapports || []).filter((r) => Number.isFinite(r.bons)).slice().sort((a, b) => b.bons - a.bons);
+    const paid = rows.map((r, j) => ({ bons: r.bons, gagnants: r.gagnants, gain: r.gain, share: shares[j] || 0 }));
+    const base = paid.filter((r, j) => j > 0 && r.gagnants > 0 && r.gain > 0 && r.share > 0);
+    const S = base.length ? base.reduce((t, r) => t + r.gagnants * r.gain, 0) / (RETURN_RATE * base.reduce((t, r) => t + r.share, 0)) : null;
+    const ranks = paid.map((r, j) => {
+      const e = n - r.bons;
+      if (S == null || e < 0 || e >= players.length) return { ...r, predWinners: null, predGain: null };
+      const predWinners = S * players[e];
+      let pool = RETURN_RATE * r.share * S;
+      if (j === 0 && record.pactole > pool) pool = record.pactole;
+      return { ...r, predWinners, predGain: pool * shareOfPool(1, predWinners) };
+    });
+    return { n: counted, favCorrect, favExpected, surprises, surprisesExpected, logProb, S, ranks };
+  }
+
   // ------------------------------------------------------------ résultats d'un tirage
   // results[i] : 0, 1, 2 ; -1 = match annulé (réputé gagnant) ; null = pas encore joué
   function checkResults(formula, grids, results) {
@@ -1250,6 +1307,7 @@ footer p{max-width:80ch}
     buildSystem, assembleSystem, checkResults, suggestGrid, multipleCap, anyRankProb, LIB,
     crowdShares, shareVsFavourites, suggestGain, crowdGaps, OPTS, GAIN_MU,
     RANK_SHARES, defaultStakes, shareOfPool, crowdCentral, payoutSetup, payoutFor, multipleCounts, estimateGains, suggestMinGain,
+    archiveCheck,
   };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.PF = api;
@@ -1927,6 +1985,85 @@ document.addEventListener("input", (ev) => {
 });
 
 let gainsTimer = 0;
+// ---------------------------------------------------------------- fiabilité
+const FIAB = { stats: null, archives: null };
+const pc1 = (x) => (100 * x).toFixed(1).replace(".", ",") + NB + "%";
+function loadFiab() {
+  fetch("fiabilite.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((d) => { FIAB.stats = d; renderFiab(); }).catch(() => { FIAB.stats = null; renderFiab(); });
+  fetch("archives.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : [])).then((d) => { FIAB.archives = Array.isArray(d) ? d : []; renderFiab(); }).catch(() => { FIAB.archives = []; renderFiab(); });
+}
+function calibSvg(bins) {
+  // Probabilité annoncée (x) contre fréquence observée (y), 0 à 100 % ; diagonale = parfaitement fiable.
+  const W = 320, H = 262, L = 40, R = 12, T = 8, Bm = 40, w = W - L - R, h = H - T - Bm;
+  const X = (v) => L + v * w, Y = (v) => T + (1 - v) * h;
+  const ticks = [0, 0.2, 0.4, 0.6, 0.8, 1];
+  let g = "";
+  g += ticks.map((t) => `<line class="grid" x1="${X(0)}" x2="${X(1)}" y1="${Y(t)}" y2="${Y(t)}"/><text x="${L - 6}" y="${Y(t) + 4}" text-anchor="end">${Math.round(100 * t)}${NB}%</text><text x="${X(t)}" y="${T + h + 16}" text-anchor="middle">${Math.round(100 * t)}${NB}%</text>`).join("");
+  g += `<text x="${L + w / 2}" y="${H - 4}" text-anchor="middle">Probabilité annoncée par ProbaFoot</text>`;
+  g += `<line class="diag" x1="${X(0)}" y1="${Y(0)}" x2="${X(1)}" y2="${Y(1)}"/>`;
+  g += `<text x="${X(0.98)}" y="${Y(0.1)}" text-anchor="end">diagonale : fiabilité parfaite</text>`;
+  bins.forEach((b, i) => {
+    g += `<line class="ci" x1="${X(b.prevu)}" x2="${X(b.prevu)}" y1="${Y(b.bas)}" y2="${Y(b.haut)}"/>`;
+    g += `<circle class="hit" r="14" cx="${X(b.prevu)}" cy="${Y(b.observe)}" data-i="${i}" tabindex="0" aria-label="Annoncé ${pc1(b.prevu)}, observé ${pc1(b.observe)}, ${fint(b.n)} issues"/>`;
+    g += `<circle class="dot" r="5" cx="${X(b.prevu)}" cy="${Y(b.observe)}"/>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Graphique de calibration : les points suivent la diagonale">${g}</svg>`;
+}
+function renderFiab() {
+  const body = $("#fiab-body"), d = FIAB.stats;
+  if (d === null && FIAB.archives !== null) body.innerHTML = `<p class="small mute">Bilan indisponible pour le moment.</p>`;
+  if (d) {
+    const g = d.grilles;
+    body.innerHTML = `
+      <p>Sur <b>${fint(d.matchs)} matchs</b> joués du ${esc(d.periode[0])} au ${esc(d.periode[1])} dans 22 championnats européens :</p>
+      <div class="tiles">
+        <div class="tile"><div class="l">Écart moyen entre annoncé et observé</div><div class="v">${(100 * d.ecart_moyen).toFixed(1).replace(".", ",")}${NB}point</div></div>
+        <div class="tile"><div class="l">Favori annoncé gagnant</div><div class="v">${pc1(d.favori.observe)}</div><div class="s">annoncé ${pc1(d.favori.prevu)}</div></div>
+        <div class="tile"><div class="l">Matchs nuls</div><div class="v">${pc1(d.par_issue.N.observe)}</div><div class="s">annoncés ${pc1(d.par_issue.N.prevu)}</div></div>
+      </div>
+      <p class="chart-title">Fréquence observée selon la probabilité annoncée</p>
+      <div class="calib" id="calib">${calibSvg(d.calibration)}<div class="tip" id="calib-tip" hidden></div></div>
+      <p class="small mute">Chaque point regroupe les issues (1, N ou 2) annoncées dans une tranche de 10 points ; la barre donne l'intervalle à 95 %. Un outil fiable suit la diagonale : quand il annonce 60 %, l'issue arrive 6 fois sur 10.</p>
+      <details class="tbl"><summary>Voir le tableau</summary><table class="cmp"><thead><tr><th>Annoncé</th><th class="n">Moyenne annoncée</th><th class="n">Observé</th><th class="n">Issues</th></tr></thead><tbody>
+        ${d.calibration.map((b) => `<tr><td>${b.de} à ${b.a}${NB}%</td><td class="n">${pc1(b.prevu)}</td><td class="n">${pc1(b.observe)}<span class="sub">${pc1(b.bas)} à ${pc1(b.haut)}</span></td><td class="n">${fint(b.n)}</td></tr>`).join("")}
+      </tbody></table></details>
+      <p>Sur <b>${fint(g.tirages)} grilles Loto Foot reconstituées</b> (formules 7, 8, 12 et 15, ${g.semaines} semaines de matchs) : <b>${fint(g.rangs_observes)}</b> rangs gagnés pour <b>${fint(Math.round(g.rangs_prevus))}</b> prévus. L'écart reste dans la marge du hasard (rapport ${g.rapport.toFixed(2).replace(".", ",")}, intervalle à 95${NB}% de ${g.bas.toFixed(2).replace(".", ",")} à ${g.haut.toFixed(2).replace(".", ",")}).</p>`;
+    const box = $("#calib"), tip = $("#calib-tip");
+    const show = (el) => {
+      const b = d.calibration[+el.dataset.i];
+      tip.innerHTML = `Annoncé ${pc1(b.prevu)} · observé <b>${pc1(b.observe)}</b><br>${fint(b.n)} issues`;
+      const r = box.getBoundingClientRect(), c = el.getBoundingClientRect();
+      tip.style.left = `${c.left + c.width / 2 - r.left}px`; tip.style.top = `${c.top - r.top + 4}px`; tip.hidden = false;
+    };
+    box.querySelectorAll(".hit").forEach((el) => {
+      el.addEventListener("pointerenter", () => show(el)); el.addEventListener("focus", () => show(el));
+      el.addEventListener("click", () => show(el));
+      el.addEventListener("pointerleave", () => (tip.hidden = true)); el.addEventListener("blur", () => (tip.hidden = true));
+    });
+  }
+  const list = $("#fiab-grilles"), A = FIAB.archives;
+  if (A === null) return;
+  if (!A.length) {
+    list.innerHTML = `<p class="small">Le suivi a commencé le 11/12/2026. Chaque grille jouée y apparaîtra le lendemain de ses matchs : favoris gagnants contre attendus, et gains estimés contre rapports officiels de la FDJ.</p>`;
+    return;
+  }
+  let favC = 0, favE = 0, nM = 0;
+  const cards = A.slice().sort((a, b) => String(b.cloture).localeCompare(String(a.cloture))).map((rec) => {
+    const F = PF.FORMULAS[rec.formule];
+    if (!F) return "";
+    const a = PF.archiveCheck(F, rec);
+    favC += a.favCorrect; favE += a.favExpected; nM += a.n;
+    const prob = Math.exp(a.logProb);
+    const predW = (x) => (x == null ? "—" : x < 10 ? x.toFixed(1).replace(".", ",") : fint(Math.round(x)));
+    const rows = a.ranks.map((r) => `<tr><td>${r.bons}/${rec.matchs.length}</td><td class="n">${fint(r.gagnants)}<span class="sub">prévus${NB}: ${predW(r.predWinners)}</span></td><td class="n">${r.gagnants > 0 && r.gain ? money(r.gain) : "—"}<span class="sub">prévu${NB}: ${r.predGain == null ? "—" : money(r.predGain)}</span></td></tr>`).join("");
+    const date = new Date(rec.cloture);
+    return `<div class="fiab-grille"><h4>${esc(rec.titre || rec.formule + " n°" + rec.numero)} · ${isNaN(date) ? "" : date.toLocaleDateString("fr-FR")}</h4>
+      <p class="small">Favoris de ProbaFoot : <b>${a.favCorrect} gagnants sur ${a.n}</b> (${a.favExpected.toFixed(1).replace(".", ",")} attendus). Le résultat avait ${oneIn(prob) ? oneIn(prob).replace(/^1 sur/, "1 chance sur") : pct(prob)} de sortir selon ProbaFoot.</p>
+      ${a.ranks.length ? `<table class="cmp"><thead><tr><th>Rang</th><th class="n">Gagnants</th><th class="n">Gain par gagnant</th></tr></thead><tbody>${rows}</tbody></table>
+      <p class="small mute">Prévus : estimation de ProbaFoot d'après la répartition des joueurs du dernier relevé, avec les mises totales tirées des rapports officiels (${a.S ? eur(Math.round(a.S)) : "inconnues"}).</p>` : ""}</div>`;
+  }).join("");
+  list.innerHTML = `<p>Sur <b>${fint(nM)} matchs</b> de ${plural(A.length, "grille suivie", "grilles suivies")} : favoris gagnants <b>${favC}</b> pour <b>${favE.toFixed(1).replace(".", ",")}</b> attendus.</p>${cards}`;
+}
 // ---------------------------------------------------------------- recopie (à la main ou dans l'appli FDJ)
 // Une grille à la fois, présentée comme sur le bulletin : n° du match, équipes, cases 1 N 2 cochées.
 const RC = { kind: "bulletin", i: 0, key: "", done: new Set() };
@@ -1971,6 +2108,7 @@ fetch("bibliotheque.json").then((r) => { if (!r.ok) throw new Error(r.status); r
   .catch(() => { $("#build-err").textContent = "Bibliothèque de systèmes indisponible : les systèmes seront construits sans elle, parfois plus grands."; })
   .finally(() => { libReady = true; setBuildButton(false); });
 loadOfficialFile();
+loadFiab();
 connectStore();
 if (typeof claude !== "undefined" && claude.use) claude.use("downloads").then((d) => { downloads = d; if (S.system) renderSystem(); }).catch(() => {});
 }
