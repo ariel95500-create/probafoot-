@@ -161,6 +161,14 @@ table.gains td{font-size:15px}.rng{display:block;font-size:12px;color:var(--mute
 .helper .perso input{width:100%}.perso input.off{visibility:hidden}
 .rc{position:fixed;inset:0;z-index:50;background:var(--paper);overflow:auto}.rc[hidden]{display:none!important}
 .rc-in{max-width:560px;margin:0 auto;padding:16px 16px 32px}
+.fiche-b{border:0;background:none;padding:6px 0;min-height:36px;color:var(--ink);font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.fm-legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin:12px 0 4px}.fm-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.fm-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-top:1px solid var(--line)}
+.fm-row .k{font-weight:700}.fm-row .fm-odd{font-size:13px;color:var(--mute);text-align:right}.fm-evo{display:block;margin-top:2px}
+.fm-bar{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) 52px;align-items:center;gap:8px;font-size:13px}
+.fm-bar span.track{height:10px;border-radius:5px;background:var(--soft);overflow:hidden;display:block}.fm-bar span.fill{display:block;height:100%;border-radius:5px}
+.fm-p{background:var(--ink)}.fm-r{background:var(--mute)}.fm-bar b{text-align:right;font-weight:600}
+.fm-notes{margin:14px 0 0;padding-left:18px}.fm-notes li{margin:8px 0}
 .rc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.rc-head h2{margin:0;font-size:20px}
 .rc-fdj{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 4px}
 .rc-list{list-style:none;margin:12px 0;padding:0}
@@ -305,7 +313,7 @@ footer{max-width:1240px;margin:0 auto;padding:8px max(4vw,16px) 48px;font-size:1
 footer p{max-width:80ch}
 </style>
 <footer>
-  <p>Probabilités : cotes du bookmaker, marge retirée par la méthode de Shin puis recalibrées comme le moteur ProbaFoot (validé sur 18 412 matchs de 2024 à 2026). Ajouter les pourcentages de victoires à domicile, de nuls et de victoires à l'extérieur des équipes n'améliore pas ces probabilités (testé sur les mêmes matchs) : les cotes en tiennent déjà compte. Sans cote, la page utilise les fréquences moyennes (44 % / 26 % / 30 %). Les matchs sont supposés indépendants. « Viser le gain » et le gain moyen du rang 1 : estimation classique des jeux de répartition, d'après la part des mises des joueurs publiée par la FDJ (parts arrondies prises par excès), en supposant leurs choix indépendants d'un match à l'autre ; cette répartition évolue jusqu'à la clôture, et seul le rang 1 est pris en compte. Les grands favoris (70 % ou plus) et 28 grands clubs ne font pas plus de contre-performances que ne l'annoncent leurs cotes (testé sur les mêmes matchs) : l'écart exploitable est dans les mises des joueurs, pas dans les résultats. Gains estimés : 70 % des mises reviennent aux gagnants, partagés entre les rangs selon le règlement (45/55 au Loto Foot 7 et 8, 40/20/20/20 au 12 et au 15), avec le pactole comme minimum garanti du rang 1 ; le nombre de gagnants à chaque rang est estimé d'après la répartition des joueurs, et les mises totales d'après les rapports officiels de grilles comparables (modifiables). Quand personne n'atteint un rang, la FDJ abaisse les seuils : ce cas n'est pas modélisé. Système optimisé : ses grilles sont des combinaisons distinctes de vos choix, et une seule peut faire le rang 1 ; sa chance de rang 1 est donc la somme de leurs probabilités, et « viser le rang 1 » prend les plus probables, ce qui est optimal. « Viser le gain » cherche le jeu au gain moyen du rang 1 le plus élevé sans perdre plus de 10 ou 25 % de chances : sur 800 cas d'essai vérifiés de façon exhaustive, sa recherche a toujours trouvé le meilleur jeu possible. Réglages de l'aide (nombre de 1, de N, de 2) : toutes les façons de cocher un match sont permises, et la grille proposée est la meilleure pour l'objectif choisi parmi celles qui respectent vos réglages ; vérifié par force brute sur 260 bulletins d'essai, pour chacun des quatre objectifs. Le direct : les résultats connus sont fixés, les matchs à jouer gardent leurs chances d'avant-match (calcul exact, vérifié par force brute) ; les joueurs encore en course et les gains viennent de la répartition des mises, avec les mêmes hypothèses que « Gains estimés ». Filtres des grilles : seules les combinaisons qui les respectent sont jouées ; avec une garantie, la page couvre toutes ces combinaisons (vérifié une à une) et indique la part des cas où le résultat sort des filtres. Règles : règlement Loto Sports homologué par l'ANJ (décision 2026-PR-087). Tout le calcul se fait dans votre navigateur.</p>
+  <p>Probabilités : cotes du bookmaker, marge retirée par la méthode de Shin puis recalibrées comme le moteur ProbaFoot (validé sur 18 412 matchs de 2024 à 2026). Ajouter les pourcentages de victoires à domicile, de nuls et de victoires à l'extérieur des équipes n'améliore pas ces probabilités (testé sur les mêmes matchs) : les cotes en tiennent déjà compte. Sans cote, la page utilise les fréquences moyennes (44 % / 26 % / 30 %). Les matchs sont supposés indépendants. « Viser le gain » et le gain moyen du rang 1 : estimation classique des jeux de répartition, d'après la part des mises des joueurs publiée par la FDJ (parts arrondies prises par excès), en supposant leurs choix indépendants d'un match à l'autre ; cette répartition évolue jusqu'à la clôture, et seul le rang 1 est pris en compte. Les grands favoris (70 % ou plus) et 28 grands clubs ne font pas plus de contre-performances que ne l'annoncent leurs cotes (testé sur les mêmes matchs) : l'écart exploitable est dans les mises des joueurs, pas dans les résultats. Gains estimés : 70 % des mises reviennent aux gagnants, partagés entre les rangs selon le règlement (45/55 au Loto Foot 7 et 8, 40/20/20/20 au 12 et au 15), avec le pactole comme minimum garanti du rang 1 ; le nombre de gagnants à chaque rang est estimé d'après la répartition des joueurs, et les mises totales d'après les rapports officiels de grilles comparables (modifiables). Quand personne n'atteint un rang, la FDJ abaisse les seuils : ce cas n'est pas modélisé. Système optimisé : ses grilles sont des combinaisons distinctes de vos choix, et une seule peut faire le rang 1 ; sa chance de rang 1 est donc la somme de leurs probabilités, et « viser le rang 1 » prend les plus probables, ce qui est optimal. « Viser le gain » cherche le jeu au gain moyen du rang 1 le plus élevé sans perdre plus de 10 ou 25 % de chances : sur 800 cas d'essai vérifiés de façon exhaustive, sa recherche a toujours trouvé le meilleur jeu possible. Réglages de l'aide (nombre de 1, de N, de 2) : toutes les façons de cocher un match sont permises, et la grille proposée est la meilleure pour l'objectif choisi parmi celles qui respectent vos réglages ; vérifié par force brute sur 260 bulletins d'essai, pour chacun des quatre objectifs. Le direct : les résultats connus sont fixés, les matchs à jouer gardent leurs chances d'avant-match (calcul exact, vérifié par force brute) ; les joueurs encore en course et les gains viennent de la répartition des mises, avec les mêmes hypothèses que « Gains estimés ». Filtres des grilles : seules les combinaisons qui les respectent sont jouées ; avec une garantie, la page couvre toutes ces combinaisons (vérifié une à une) et indique la part des cas où le résultat sort des filtres. Fiche du match : chances ProbaFoot, part des joueurs et cotes du dernier relevé ; l'évolution compare les relevés du matin successifs (six au plus), dont les chiffres viennent des mêmes sources. Règles : règlement Loto Sports homologué par l'ANJ (décision 2026-PR-087). Tout le calcul se fait dans votre navigateur.</p>
   <p>En moyenne, 70 centimes par euro misé reviennent à l'ensemble des joueurs : aucun système ne rend le jeu gagnant, il change seulement la façon de répartir vos chances. Jouer comporte des risques : endettement, isolement, dépendance. Pour être aidé, appelez le 09 74 75 13 13 (appel non surtaxé). Les jeux d'argent sont interdits aux mineurs.</p>
   <p>ProbaFoot est un outil gratuit et indépendant, sans lien avec la FDJ. Loto Foot est une marque de la FDJ. Aucun gain n'est garanti. ProbaFoot ne crée aucun code de jeu : le code à présenter en point de vente se génère uniquement sur le site ou l'appli de la FDJ.</p>
 </footer>
@@ -2128,7 +2136,24 @@ const EXAMPLE = { formula: "LF7", name: "Exemple", example: true, matches: [
   { label: "Équipe K – Équipe L", odds: ["1,90", "3,60", "4,00"], choices: [0, 2] },
   { label: "Équipe M – Équipe N", odds: ["1,40", "4,80", "7,50"], choices: [0] } ] };
 
-const blankMatch = () => ({ label: "", odds: ["", "", ""], choices: [], crowd: null, kick: "", src: "" });
+const blankMatch = () => ({ label: "", odds: ["", "", ""], choices: [], crowd: null, kick: "", src: "", note: "", hist: [] });
+// Relevés successifs d'un match : [{ t: date du relevé, c: [3 cotes] | null, r: [3 parts] | null }], du plus ancien au plus récent.
+const trio = (x) => (Array.isArray(x) && x.length === 3 && x.every((v) => Number.isFinite(+v) && +v > 0) ? x.map(Number) : null);
+function validHist(h) {
+  if (!Array.isArray(h)) return [];
+  return h.filter((e) => e && typeof e.t === "string" && !isNaN(Date.parse(e.t))).map((e) => ({ t: e.t, c: trio(e.c), r: trio(e.r) })).slice(-8);
+}
+function histFor(g, i) {
+  const m = g.matchs[i], eq = `${String(m.d || "")}|${String(m.e || "")}`, out = [];
+  for (const e of Array.isArray(g.historique) ? g.historique : []) {
+    if (!e || typeof e.releve !== "string" || !Array.isArray(e.c || e.r)) continue;
+    if (Array.isArray(e.eq) && e.eq[i] !== eq) continue;
+    out.push({ t: e.releve, c: trio(e.c && e.c[i]), r: trio(e.r && e.r[i]) });
+  }
+  if (g.releve) out.push({ t: String(g.releve), c: trio(m.c), r: trio(m.r) });
+  const seen = new Set();
+  return validHist(out.sort((a, b) => Date.parse(a.t) - Date.parse(b.t)).filter((e) => !seen.has(e.t) && seen.add(e.t)));
+}
 // Lien vers la page officielle d'une grille : uniquement une page « grilles » du site Parions Sport Point de Vente.
 const FDJ_GRID = /^https:\/\/www\.pointdevente\.parionssport\.fdj\.fr\/grilles\/loto-foot\/loto-foot-(7|8|12|15)\/\d{1,9}$/;
 const fdjLink = (u) => (typeof u === "string" && FDJ_GRID.test(u) ? u : null);
@@ -2138,7 +2163,7 @@ function loadDraft() {
   const d = store.get("probafoot.brouillon.v1");
   const src = d && d.matches && PF.FORMULAS[d.formula] ? d : JSON.parse(JSON.stringify(EXAMPLE));
   S.formula = src.formula; S.name = src.name || ""; S.example = !!src.example;
-  S.matches = src.matches.map((m) => ({ label: m.label || "", odds: (m.odds || ["", "", ""]).slice(0, 3), choices: (m.choices || []).filter((k) => k >= 0 && k <= 2), crowd: Array.isArray(m.crowd) && m.crowd.length === 3 ? m.crowd : null, kick: m.kick || "", src: m.src || "" }));
+  S.matches = src.matches.map((m) => ({ label: m.label || "", odds: (m.odds || ["", "", ""]).slice(0, 3), choices: (m.choices || []).filter((k) => k >= 0 && k <= 2), crowd: Array.isArray(m.crowd) && m.crowd.length === 3 ? m.crowd : null, kick: m.kick || "", src: m.src || "", note: String(m.note || ""), hist: validHist(m.hist) }));
   S.source = src.source || "";
   S.results = (src.results || []).slice(0, S.matches.length);
   if (src.reduce) Object.assign(S.reduce, src.reduce);
@@ -2174,7 +2199,7 @@ function renderMatches() {
     <input class="lbl" data-i="${i}" value="${esc(m.label)}" placeholder="Match ${i + 1} (équipes, facultatif)" aria-label="Match ${i + 1}" maxlength="60">
     ${[0, 1, 2].map((k) => `<button type="button" class="box" data-i="${i}" data-k="${k}" aria-pressed="${m.choices.includes(k)}" aria-label="Match ${i + 1}, ${SYM[k]}"><b>${SYM[k]}</b><span class="p"></span></button>`).join("")}
     ${[0, 1, 2].map((k) => `<input class="odd" data-i="${i}" data-k="${k}" inputmode="decimal" autocomplete="off" value="${esc(m.odds[k])}" placeholder="cote ${SYM[k]}" aria-label="Cote ${SYM[k]} du match ${i + 1}">`).join("")}
-    <p class="info">${[m.kick ? `<b>${esc(m.kick)}</b>` : "", m.crowd ? `Joueurs FDJ : ${m.crowd.map((x) => Math.round(x) + NB + "%").join(" · ")}` : "", m.src ? `cotes : ${esc(m.src)}` : ""].filter(Boolean).join(" · ")}</p>
+    <p class="info">${[m.kick ? `<b>${esc(m.kick)}</b>` : "", m.crowd ? `Joueurs FDJ : ${m.crowd.map((x) => Math.round(x) + NB + "%").join(" · ")}` : "", m.src ? `cotes : ${esc(m.src)}` : ""].filter(Boolean).join(" · ")} <button type="button" class="fiche-b" data-fiche="${i}">Fiche du match</button></p>
     <p class="note" data-note="${i}"></p>
   </div>`).join("");
   refreshMatches();
@@ -2646,7 +2671,7 @@ const Saved = { mode: "appareil", items: [], col: null, local: () => store.get("
 function itemFromState() {
   const F = PF.FORMULAS[S.formula];
   return { nom: S.name || `${F.name} du ${today()}`, cree: stamp(), formule: S.formula,
-    matchs: S.matches.map((m) => ({ l: m.label, c: m.odds, k: m.choices.slice().sort(), r: m.crowd, h: m.kick, s: m.src })),
+    matchs: S.matches.map((m) => ({ l: m.label, c: m.odds, k: m.choices.slice().sort(), r: m.crowd, h: m.kick, s: m.src, n: m.note || "", hi: m.hist || [] })),
     source: S.source,
     systeme: S.system && S.sig === sig() ? { g: S.system.guarantee, m: S.system.mode, t: S.system.target, b: S.system.budget, p: !!S.system.pond, meth: S.system.method, grilles: S.system.grids.map((g) => g.map((x) => SYM[x]).join("")).join(";"), ...(S.system.opt ? { o: { goal: S.system.opt.objective, loss: S.system.opt.maxLoss, min: S.system.opt.target } } : {}), ...(S.system.filters ? { f: S.system.filters } : {}) } : null,
     pactole: S.pactole, gains: S.gains, lien_fdj: S.fdj,
@@ -2678,7 +2703,7 @@ function renderSaved() {
 function openItem(id) {
   const x = Saved.items.find((y) => y.id === id); if (!x) return;
   S.formula = PF.FORMULAS[x.formule] ? x.formule : "LF7"; S.name = x.nom || ""; S.example = false;
-  S.matches = x.matchs.map((m) => ({ label: m.l || "", odds: (m.c || ["", "", ""]).map(String), choices: (m.k || []).slice(), crowd: Array.isArray(m.r) ? m.r : null, kick: m.h || "", src: m.s || "" }));
+  S.matches = x.matchs.map((m) => ({ label: m.l || "", odds: (m.c || ["", "", ""]).map(String), choices: (m.k || []).slice(), crowd: Array.isArray(m.r) ? m.r : null, kick: m.h || "", src: m.s || "", note: String(m.n || ""), hist: validHist(m.hi) }));
   S.source = x.source || "";
   S.pactole = Number.isFinite(+x.pactole) && +x.pactole > 0 ? +x.pactole : null;
   S.fdj = fdjLink(x.lien_fdj);
@@ -2914,8 +2939,9 @@ function loadOfficial(id) {
   S.matches = g.matchs.map((m) => ({
     label: `${String(m.d || "")} – ${String(m.e || "")}`,
     odds: Array.isArray(m.c) && m.c.length === 3 ? m.c.map(fmtOdd) : ["", "", ""],
-    choices: [], kick: String(m.h || ""), src: String(m.src || ""),
+    choices: [], kick: String(m.h || ""), src: String(m.src || ""), note: String(m.note || ""), hist: [],
     crowd: Array.isArray(m.r) && m.r.length === 3 && m.r.every((x) => Number.isFinite(+x)) ? m.r.map(Number) : null }));
+  S.matches.forEach((m, i) => (m.hist = histFor(g, i)));
   S.results = [];
   S.pactole = Number.isFinite(+g.pactole) && +g.pactole > 0 ? +g.pactole : null;
   S.gains = { pactole: null, stakes: null };
@@ -2982,6 +3008,7 @@ document.addEventListener("click", async (ev) => {
   if (t.dataset.p) { S.reduce.part = t.dataset.p; renderReduce(); saveDraft(); return; }
   if (t.dataset.rk) { S.reduce.kind = t.dataset.rk; renderReduce(); saveDraft(); return; }
   if (t.dataset.og) { S.reduce.goal = t.dataset.og; renderReduce(); saveDraft(); return; }
+  if (t.dataset.fiche != null) { openFiche(+t.dataset.fiche); return; }
   if (t.dataset.ol) { S.reduce.loss = +t.dataset.ol; renderReduce(); saveDraft(); return; }
   if (t.dataset.r !== undefined) { const i = +t.dataset.r, v = +t.dataset.v; S.results[i] = S.results[i] === v ? null : v; t.parentElement.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", S.results[i] === +b.dataset.v)); renderVerdict(); saveDraft(); return; }
   if (t.dataset.open) { openItem(t.dataset.open); return; }
@@ -2999,6 +3026,7 @@ document.addEventListener("click", async (ev) => {
     case "b-recopy": openRecopy("bulletin"); break;
     case "b-recopy-sys": openRecopy("system"); break;
     case "rc-close": closeRecopy(); break;
+    case "fm-close": closeFiche(); break;
     case "rc-prev": RC.i--; renderRecopy(); break;
     case "rc-done": {
       const G = rcGrids().length;
@@ -3136,6 +3164,65 @@ function renderFiab() {
 // ---------------------------------------------------------------- recopie (à la main ou dans l'appli FDJ)
 // Une grille à la fois, présentée comme sur le bulletin : n° du match, équipes, cases 1 N 2 cochées.
 const RC = { kind: "bulletin", i: 0, key: "", done: new Set() };
+// ---------------------------------------------------------------- fiche d'un match
+const pts = (x) => `${x > 0 ? "+" : ""}${Math.round(100 * x)}${NB}point${Math.abs(Math.round(100 * x)) > 1 ? "s" : ""}`;
+const shortDate = (t) => new Date(t).toLocaleString("fr-FR", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+function openFiche(i) {
+  const m = S.matches[i], F = PF.FORMULAS[S.formula];
+  if (!m) return;
+  const p = probsOf(m), odds = hasOdds(m) ? m.odds.map(num) : null;
+  const cs = m.crowd ? (() => { const t = m.crowd.reduce((a, b) => a + b, 0) || 1; return m.crowd.map((x) => x / t); })() : null;
+  const name = (k) => outcomeName(m, k);
+  $("#fm-title").textContent = m.label || `Match ${i + 1}`;
+  $("#fm-sub").textContent = [S.name || F.name, `match ${i + 1} sur ${S.matches.length}`, m.kick].filter(Boolean).join(" · ");
+  const rows = [0, 1, 2].map((k) => `<div class="fm-row"><div class="k">${SYM[k]} · ${esc(k === 1 ? "Nul" : name(k))}</div><div class="fm-odd">${odds ? "cote " + fmtOdd(odds[k]) : ""}</div>
+    <div class="fm-bar"><span class="track" aria-hidden="true"><span class="fill fm-p" style="width:${(100 * p[k]).toFixed(1)}%"></span></span><b>${pct(p[k])}</b></div>
+    ${cs ? `<div class="fm-bar"><span class="track" aria-hidden="true"><span class="fill fm-r" style="width:${(100 * cs[k]).toFixed(1)}%"></span></span><b>${pct(cs[k])}</b></div>` : ""}</div>`).join("");
+  const notes = [];
+  const ord = [0, 1, 2].sort((a, b) => p[b] - p[a]);
+  if (p[ord[0]] - p[ord[1]] < 0.05) notes.push(`<b>Match serré</b> : ${SYM[ord[0]]} et ${SYM[ord[1]]} ne sont qu'à ${pts(p[ord[0]] - p[ord[1]]).replace("+", "")} d'écart.`);
+  else notes.push(`Favori : <b>${esc(name(ord[0]))}</b>, ${pct(p[ord[0]])} de chances${p[ord[0]] >= 0.6 ? " ; il perd ou fait nul quand même dans " + pct(1 - p[ord[0]]) + " des cas" : ""}.`);
+  if (cs) {
+    const gaps = [0, 1, 2].map((k) => cs[k] - p[k]);
+    const over = [0, 1, 2].filter((k) => gaps[k] >= 0.03).sort((a, b) => gaps[b] - gaps[a]);
+    const under = [0, 1, 2].filter((k) => gaps[k] <= -0.03).sort((a, b) => gaps[a] - gaps[b]);
+    if (over.length) notes.push(`Plus joué que ses chances : <b>${SYM[over[0]]}</b> (${pct(cs[over[0]])} des joueurs pour ${pct(p[over[0]])} de chances, ${pts(gaps[over[0]])}).`);
+    if (under.length) notes.push(`Moins joué que ses chances : <b>${SYM[under[0]]}</b> (${pct(cs[under[0]])} des joueurs pour ${pct(p[under[0]])} de chances) : s'il sort, le rang 1 se partage entre moins de gagnants.`);
+    if (!over.length && !under.length) notes.push("Les joueurs suivent les chances : aucune issue n'est jouée à plus de 3 points de sa probabilité.");
+  } else notes.push("Répartition des joueurs inconnue pour ce match.");
+  if (odds) notes.push(`Marge du bookmaker : ${(100 * (odds.reduce((a, o) => a + 1 / o, 0) - 1)).toFixed(1).replace(".", ",")}${NB}% ; ProbaFoot la retire avant de calculer les chances.`);
+  else notes.push("Pas de cote complète : chances par défaut (moyennes des championnats). Saisissez les cotes si vous les avez.");
+  const h = (m.hist || []).filter((e) => e.c || e.r);
+  if (h.length >= 2) {
+    const a = h[0], b = h[h.length - 1];
+    const parts = [0, 1, 2].map((k) => {
+      const bits = [];
+      if (a.c && b.c && Math.abs(a.c[k] - b.c[k]) >= 0.01) bits.push(`cote ${fmtOdd(a.c[k])} → ${fmtOdd(b.c[k])}`);
+      if (a.r && b.r && Math.round(a.r[k]) !== Math.round(b.r[k])) bits.push(`joueurs ${Math.round(a.r[k])}${NB}% → ${Math.round(b.r[k])}${NB}%`);
+      return bits.length ? `<span class="fm-evo"><b>${SYM[k]}</b> : ${bits.join(" · ")}</span>` : "";
+    }).filter(Boolean);
+    notes.push(`Évolution du relevé du ${esc(shortDate(a.t))} à celui du ${esc(shortDate(b.t))} : ${parts.length ? parts.join("") : "rien n'a bougé."}` + (a.c && b.c && parts.length ? `<span class="fm-evo small mute">Une cote qui baisse : les bookmakers jugent l'issue plus probable.</span>` : ""));
+  } else if (h.length === 1) notes.push(`Un seul relevé pour l'instant (${esc(shortDate(h[0].t))}) : l'évolution des cotes et des joueurs apparaîtra après le prochain relevé du matin.`);
+  if (m.choices.length) {
+    const q = m.choices.reduce((a, k) => a + p[k], 0);
+    let line = `Dans votre grille : ${m.choices.map((k) => SYM[k]).join("")}${m.choices.length === 2 ? " (double)" : m.choices.length === 3 ? " (triple)" : ""} ; ce match passe dans <b>${pct(q)}</b> des cas.`;
+    if (S.system && S.sig === sig() && m.choices.length > 1) {
+      const c = [0, 0, 0];
+      for (const g of S.system.grids) c[g[i]]++;
+      line += ` Votre système joue ${m.choices.map((k) => `${SYM[k]} dans ${plural(c[k], "grille", "grilles")}`).join(", ")}.`;
+    }
+    notes.push(line);
+  }
+  if (m.note) notes.push(`Source des cotes : ${esc(m.src || "")}${m.src ? ". " : ""}${esc(m.note.charAt(0).toUpperCase() + m.note.slice(1))}.`);
+  $("#fm-body").innerHTML = `<div class="fm-legend"><span><i class="fm-p"></i>Chances ProbaFoot</span>${cs ? `<span><i class="fm-r"></i>Part des joueurs (FDJ)</span>` : ""}</div>${rows}
+    <ul class="fm-notes">${notes.map((x) => `<li>${x}</li>`).join("")}</ul>
+    ${S.fdj ? `<p><a class="btn ext" href="${esc(S.fdj)}" target="_blank" rel="noopener noreferrer">Ouvrir la grille sur le site FDJ</a></p>` : ""}
+    <p class="small mute">Chances calculées à partir des cotes, marge retirée et recalibrées sur 18${NB}412 matchs (voir « Fiabilité »). Aucun gain n'est garanti.</p>`;
+  $("#fm").hidden = false; document.body.style.overflow = "hidden";
+  $("#fm-close").focus();
+}
+function closeFiche() { $("#fm").hidden = true; document.body.style.overflow = ""; }
+
 function openRecopy(kind) {
   if (kind === "system" && !S.system) return;
   if (kind === "bulletin" && S.matches.some((m) => !m.choices.length)) { $("#h-out").textContent = "Cochez au moins une issue par match avant de recopier la grille."; return; }
@@ -3167,7 +3254,7 @@ function renderRecopy() {
   $("#rc-prev").disabled = RC.i === 0;
   $("#rc-prog").textContent = G > 1 ? `${RC.done.size} recopiée${RC.done.size > 1 ? "s" : ""} sur ${G}${isDone ? " · celle-ci est déjà recopiée" : ""}.` : "Cochez ces cases dans l'appli FDJ ou sur le bulletin papier, puis vérifiez le reçu.";
 }
-document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !$("#rc").hidden) closeRecopy(); });
+document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !$("#rc").hidden) closeRecopy(); if (ev.key === "Escape" && !$("#fm").hidden) closeFiche(); });
 // Après une saisie d'hypothèse, la case reprend sa valeur (par défaut si elle a été vidée).
 document.addEventListener("change", (ev) => { if (ev.target.id === "g-pactole" || ev.target.id === "g-stakes") renderGains(); });
 // ---------------------------------------------------------------- démarrage
@@ -3184,6 +3271,12 @@ connectStore();
 if (typeof claude !== "undefined" && claude.use) claude.use("downloads").then((d) => { downloads = d; if (S.system) renderSystem(); }).catch(() => {});
 }
 </script>
+<div id="fm" class="rc" role="dialog" aria-modal="true" aria-labelledby="fm-title" hidden>
+  <div class="rc-in">
+    <div class="rc-head"><div><h2 id="fm-title"></h2><p class="small mute" id="fm-sub"></p></div><button class="btn" type="button" id="fm-close">Fermer</button></div>
+    <div id="fm-body"></div>
+  </div>
+</div>
 <div id="rc" class="rc" role="dialog" aria-modal="true" aria-labelledby="rc-title" hidden>
   <div class="rc-in">
     <div class="rc-head"><div><h2 id="rc-title"></h2><p class="small mute" id="rc-sub"></p></div><button class="btn" type="button" id="rc-close">Fermer</button></div>
