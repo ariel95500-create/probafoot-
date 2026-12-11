@@ -1,7 +1,7 @@
 // ProbaFoot hors ligne : la page et la bibliothèque sont gardées sur l'appareil.
 // Page et données (grilles, bilan, archives) : réseau d'abord (toujours à jour), copie locale si pas de réseau.
 // Le reste (bibliothèque, icônes) : copie locale d'abord.
-const VERSION = "probafoot-c89fb38e05fc";
+const VERSION = "probafoot-00e9fa7ef752";
 const SHELL = ["./", "index.html", "bibliotheque.json", "grilles.json", "fiabilite.json", "archives.json", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-48.png"];
 

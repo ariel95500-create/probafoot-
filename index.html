@@ -148,8 +148,9 @@ th.n{white-space:normal;vertical-align:bottom}table.cmp td:first-child{min-width
 .hyp{display:flex;flex-wrap:wrap;gap:8px 16px;margin:8px 0}.hyp .inline{font-size:13px;color:var(--mute)}.hyp .inline input{width:124px;color:var(--ink)}
 table.gains td{font-size:15px}.rng{display:block;font-size:12px;color:var(--mute);white-space:nowrap}
 .helper input#h-min{width:110px}
-.perso{margin:4px 0}.perso summary{cursor:pointer;min-height:44px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:15px}
-.perso-state{color:var(--mute);font-size:14px}.perso summary::-webkit-details-marker{display:none}.perso summary{list-style:none}.perso summary::before{content:"▸";color:var(--mute);width:14px}.perso[open] summary::before{content:"▾"}
+.perso{margin:8px 0}.perso summary{display:block;position:relative;cursor:pointer;min-height:48px;padding:11px 12px 11px 34px;border:1px solid var(--ink);border-radius:10px;background:var(--paper);font-size:15px;font-weight:700;line-height:1.35;list-style:none}
+.perso summary::-webkit-details-marker{display:none}.perso summary::before{content:"▸";position:absolute;left:13px;top:11px}.perso[open] summary::before{content:"▾"}.perso[open] summary{margin-bottom:6px}
+.perso-state{display:block;color:var(--mute);font-size:14px;font-weight:400}.perso-state.on{color:var(--accent);font-weight:700}
 .perso-grid{display:grid;grid-template-columns:24px minmax(0,1fr) 76px;gap:8px 10px;align-items:center;margin:4px 0 8px}
 .perso-k{font-weight:700;text-align:center;font-size:17px}
 .perso select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 8px;background:var(--soft);color:var(--ink);font-size:16px;width:100%}
@@ -2472,7 +2473,8 @@ function renderPerso() {
     if (document.activeElement !== inp) inp.value = c.v == null ? "" : c.v;
   });
   const t = persoText();
-  $("#h-perso-state").textContent = t ? "· " + t : "· libre";
+  $("#h-perso-state").textContent = t ? "Réglé : " + t : "Libre : rien ne change";
+  $("#h-perso-state").classList.toggle("on", !!t);
   $("#h-perso-hint").textContent = `Nombre de matchs où l'issue est cochée : une case compte aussi dans un double ou un triple (un double 1N compte pour le 1 et pour le N). Une grille simple coche ${n} cases ; chaque double en ajoute une, chaque triple deux. En moyenne sur ce bulletin, il sort ${dec1(ex[0])} victoires à domicile, ${dec1(ex[1])} nuls et ${dec1(ex[2])} victoires à l'extérieur. La page indique ce que vos réglages coûtent en chances.`;
 }
 
@@ -2687,7 +2689,7 @@ document.addEventListener("input", (ev) => {
   else if (/^h-[mv][012]$/.test(t.id)) {
     const k = +t.id.slice(-1), c = persoCounts()[k];
     if (t.id[2] === "m") { c.m = PERSO_MODES[t.value] ? t.value : "libre"; if (c.m !== "libre" && c.v == null) c.v = Math.round(expectedCounts()[k]); renderPerso(); }
-    else { const v = Math.round(+t.value); if (t.value.trim() !== "" && Number.isFinite(v)) { c.v = Math.max(0, Math.min(S.matches.length, v)); const st = persoText(); $("#h-perso-state").textContent = st ? "· " + st : "· libre"; } }
+    else { const v = Math.round(+t.value); if (t.value.trim() !== "" && Number.isFinite(v)) { c.v = Math.max(0, Math.min(S.matches.length, v)); const st = persoText(); $("#h-perso-state").textContent = st ? "Réglé : " + st : "Libre : rien ne change"; $("#h-perso-state").classList.toggle("on", !!st); } }
     saveDraft();
   }
   else if (t.id === "omin") { const v = Math.round(+t.value); if (v >= 1000) { S.reduce.minGain = Math.min(1e9, v); saveDraft(); } }
