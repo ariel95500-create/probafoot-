@@ -1,7 +1,7 @@
 // ProbaFoot hors ligne : la page et la bibliothèque sont gardées sur l'appareil.
-// Page et données (grilles, bilan, archives) : réseau d'abord (toujours à jour), copie locale si pas de réseau.
+// Page et données (grilles, bilan, archives) : réseau d'abord, revalidé (toujours à jour), copie locale si pas de réseau.
 // Le reste (bibliothèque, icônes) : copie locale d'abord.
-const VERSION = "probafoot-00e9fa7ef752";
+const VERSION = "probafoot-4a3bf21cda82";
 const SHELL = ["./", "index.html", "bibliotheque.json", "grilles.json", "fiabilite.json", "archives.json", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/favicon-48.png"];
 
@@ -17,8 +17,9 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+// cache: "no-cache" : revalidation auprès du serveur à chaque ouverture (GitHub Pages autorise sinon 10 minutes de cache).
 const networkFirst = (request) =>
-  fetch(request)
+  fetch(request.url, { cache: "no-cache", credentials: "same-origin" })
     .then((response) => {
       if (response.ok) {
         const copy = response.clone();

@@ -2839,6 +2839,24 @@ if (typeof claude !== "undefined" && claude.use) claude.use("downloads").then((d
     <p class="small mute" id="rc-prog" aria-live="polite"></p>
   </div>
 </div>
-<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+<style>.maj{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:var(--ink);color:var(--paper);font-size:15px;box-shadow:0 4px 18px rgba(0,0,0,.25)}.maj button{min-height:44px;padding:0 14px;border:0;border-radius:10px;background:var(--accent);color:#fff;font-weight:700;font-size:15px;cursor:pointer}</style>
+<script>
+if ("serviceWorker" in navigator) addEventListener("load", () => {
+  const had = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register("sw.js").then((reg) => {
+    const check = () => reg.update().catch(() => {});
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") check(); });
+    setInterval(check, 30 * 60 * 1000);
+  }).catch(() => {});
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!had || document.getElementById("maj")) return;
+    const bar = document.createElement("div");
+    bar.id = "maj"; bar.className = "maj"; bar.setAttribute("role", "status");
+    bar.innerHTML = '<span>Nouvelle version de ProbaFoot prête.</span><button type="button">Mettre à jour</button>';
+    bar.querySelector("button").addEventListener("click", () => location.reload());
+    document.body.appendChild(bar);
+  });
+});
+</script>
 </body>
 </html>
