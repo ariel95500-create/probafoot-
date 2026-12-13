@@ -79,6 +79,8 @@ header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 
 .odd:invalid,.odd.bad{border-color:var(--accent)}
 .m .note{grid-column:2/5;font-size:12px;color:var(--mute);margin:0}
 .m .info{grid-column:2/5;font-size:13px;color:var(--mute);margin:0}.m .info b{color:var(--ink);font-weight:500}
+.m .res-line{grid-column:2/5;font-size:14px;margin:2px 0 0;padding:6px 10px;border-radius:8px;background:var(--soft);border-left:3px solid var(--ink)}
+.m .res-line b{font-weight:700}.m .res-line .in{color:var(--good);font-weight:700}.m .res-line .out{color:var(--accent);font-weight:700}
 .official{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 14px;background:var(--soft)}
 .official h3{font-size:15px;margin:0 0 6px}
 .og{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
@@ -2202,9 +2204,32 @@ function renderMatches() {
     ${[0, 1, 2].map((k) => `<button type="button" class="box" data-i="${i}" data-k="${k}" aria-pressed="${m.choices.includes(k)}" aria-label="Match ${i + 1}, ${SYM[k]}"><b>${SYM[k]}</b><span class="p"></span></button>`).join("")}
     ${[0, 1, 2].map((k) => `<input class="odd" data-i="${i}" data-k="${k}" inputmode="decimal" autocomplete="off" value="${esc(m.odds[k])}" placeholder="cote ${SYM[k]}" aria-label="Cote ${SYM[k]} du match ${i + 1}">`).join("")}
     <p class="info">${[m.kick ? `<b>${esc(m.kick)}</b>` : "", m.crowd ? `Joueurs FDJ : ${m.crowd.map((x) => Math.round(x) + NB + "%").join(" · ")}` : "", m.src ? `cotes : ${esc(m.src)}` : ""].filter(Boolean).join(" · ")} <button type="button" class="fiche-b" data-fiche="${i}">Fiche du match</button></p>
+    <p class="res-line" data-resline="${i}" hidden></p>
     <p class="note" data-note="${i}"></p>
   </div>`).join("");
   refreshMatches();
+}
+// Score relevé automatiquement pour le match i de la grille suivie (si le résultat affiché est bien ce relevé).
+function resScore(i) {
+  const g = currentOfficial();
+  if (!g || S.autoRes[i] === undefined || S.autoRes[i] !== S.results[i] || !Array.isArray(g.resultats)) return "";
+  const x = g.resultats[i];
+  return x && typeof x === "object" && typeof x.score === "string" ? x.score.slice(0, 20) : "";
+}
+// Résultat sous chaque match du bulletin : relevé automatiquement ou tapé dans « Le direct ».
+const deTeam = (s) => (/^Le\s/.test(s) ? "du " + s.slice(3) : /^Les\s/.test(s) ? "des " + s.slice(4) : /^[aeiouyhâàéèêëîïôöûü]/i.test(s) ? "d'" + s : "de " + s);
+function renderResLines() {
+  S.matches.forEach((m, i) => {
+    const el = document.querySelector(`.res-line[data-resline="${i}"]`); if (!el) return;
+    const v = S.results[i];
+    if (v !== 0 && v !== 1 && v !== 2 && v !== -1) { el.hidden = true; el.innerHTML = ""; return; }
+    el.hidden = false;
+    if (v === -1) { el.innerHTML = "Match annulé ou reporté : <b>compté juste pour tous</b>."; return; }
+    const t = String(m.label || "").split(/\s+[–-]\s+/), sc = resScore(i);
+    const what = v === 1 ? "match nul" : t.length === 2 && t[0] && t[1] ? "victoire " + deTeam(t[v === 0 ? 0 : 1]) : v === 0 ? "victoire à domicile" : "victoire à l'extérieur";
+    const mine = m.choices.length ? (m.choices.includes(v) ? ` · <span class="in">✓ dans votre grille</span>` : ` · <span class="out">✗ pas dans votre grille</span>`) : "";
+    el.innerHTML = `${sc ? "Terminé " + esc(sc) : "Résultat"} : <b>${SYM[v]}</b>, ${esc(what)}${mine}`;
+  });
 }
 function refreshMatches() {
   S.matches.forEach((m, i) => {
@@ -2214,6 +2239,7 @@ function refreshMatches() {
     row.querySelectorAll(".odd").forEach((inp) => { const v = num(inp.value); inp.classList.toggle("bad", inp.value.trim() !== "" && !(v > 1)); });
     row.querySelector(".note").textContent = !m.choices.length ? "Cochez au moins une issue." : partial ? "Cotes incomplètes : fréquences moyennes utilisées." : "";
   });
+  renderResLines();
   $("#sample-note").hidden = !S.example;
   $("#source-note").hidden = !S.source;
   $("#source-note").textContent = S.source;
@@ -2619,8 +2645,9 @@ async function saveFile(name, data) {
 // ---------------------------------------------------------------- résultats
 function renderResults() {
   const box = $("#res-rows");
-  box.innerHTML = S.matches.map((m, i) => `<div class="res-row"><div class="no">${i + 1}</div><div><div class="lab">${esc(m.label || "Match " + (i + 1))}</div><div class="seg" role="group" aria-label="Résultat du match ${i + 1}">${[0, 1, 2, -1].map((k) => `<button type="button" data-r="${i}" data-v="${k}" aria-pressed="${S.results[i] === k}">${k === -1 ? "×" : SYM[k]}</button>`).join("")}</div></div></div>`).join("");
+  box.innerHTML = S.matches.map((m, i) => { const sc = resScore(i); return `<div class="res-row"><div class="no">${i + 1}</div><div><div class="lab">${esc(m.label || "Match " + (i + 1))}<span class="res-sc mute">${sc ? " · " + esc(sc) : ""}</span></div><div class="seg" role="group" aria-label="Résultat du match ${i + 1}">${[0, 1, 2, -1].map((k) => `<button type="button" data-r="${i}" data-v="${k}" aria-pressed="${S.results[i] === k}">${k === -1 ? "×" : SYM[k]}</button>`).join("")}</div></div></div>`; }).join("");
   renderAutoNote();
+  renderResLines();
   renderVerdict();
 }
 function renderAutoNote() {
@@ -2722,9 +2749,10 @@ function openItem(id) {
   S.fdj = fdjLink(x.lien_fdj);
   S.gains = x.gains ? { pactole: Number.isFinite(x.gains.pactole) ? x.gains.pactole : null, stakes: Number.isFinite(x.gains.stakes) ? x.gains.stakes : null } : { pactole: null, stakes: null };
   S.results = (x.resultats || []).map((r) => (r === undefined ? null : r));
-  S.officialId = typeof x.officiel === "string" ? x.officiel : ((S.official.find((g) => S.fdj && fdjLink(g.lien_fdj) === S.fdj) || {}).id || null);
+  S.officialId = typeof x.officiel === "string" ? x.officiel : null;
   S.autoRes = {};
   fitMatches();
+  if (!S.officialId) S.officialId = (findOfficialFor() || {}).id || null;
   applyOfficialResults(false);
   S.system = null;
   if (x.systeme) {
@@ -2952,22 +2980,35 @@ function renderOfficial() {
 function loadOfficial(id) {
   const g = S.official.find((x) => x.id === id);
   if (!g || !PF.FORMULAS[g.formule] || !Array.isArray(g.matchs)) return;
-  S.formula = g.formule; S.name = String(g.titre || ""); S.example = false; S.system = null; S.savedId = null; S.officialId = g.id; S.autoRes = {};
-  S.matches = g.matchs.map((m) => ({
+  // Même grille que le bulletin en cours (déjà chargée) : on garde les cases cochées, les résultats et le système.
+  const same = S.formula === g.formule && S.matches.length === g.matchs.length &&
+    (S.officialId === g.id || (!S.example && g.matchs.every((m, i) => S.matches[i].label === `${String(m.d || "")} – ${String(m.e || "")}`)));
+  const kept = same ? { choices: S.matches.map((m) => m.choices.slice()), results: S.results.slice() } : null;
+  S.formula = g.formule; S.name = same && S.name ? S.name : String(g.titre || ""); S.example = false; S.officialId = g.id; S.autoRes = {};
+  if (!same) { S.system = null; S.savedId = null; }
+  S.matches = g.matchs.map((m, i) => ({
     label: `${String(m.d || "")} – ${String(m.e || "")}`,
     odds: Array.isArray(m.c) && m.c.length === 3 ? m.c.map(fmtOdd) : ["", "", ""],
-    choices: [], kick: String(m.h || ""), src: String(m.src || ""), note: String(m.note || ""), hist: [],
+    choices: kept ? kept.choices[i] : [], kick: String(m.h || ""), src: String(m.src || ""), note: String(m.note || ""), hist: [],
     crowd: Array.isArray(m.r) && m.r.length === 3 && m.r.every((x) => Number.isFinite(+x)) ? m.r.map(Number) : null }));
   S.matches.forEach((m, i) => (m.hist = histFor(g, i)));
-  S.results = [];
+  S.results = kept ? kept.results : [];
   S.pactole = Number.isFinite(+g.pactole) && +g.pactole > 0 ? +g.pactole : null;
   S.gains = { pactole: null, stakes: null };
   S.fdj = fdjLink(g.lien_fdj);
   const missing = S.matches.filter((m) => !hasOdds(m)).length;
   const closed = new Date(g.cloture).getTime() < Date.now();
-  S.source = `${String(g.source_cotes || "Cotes relevées sur le web")}${g.releve ? ", le " + new Date(g.releve).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : ""}. ${missing ? plural(missing, "match sans cote complète", "matchs sans cote complète") + " : saisissez-la si vous l'avez. " : ""}${closed ? "Grille clôturée : la FDJ ne prend plus de mise, mais vous pouvez cocher un jeu pour le suivre dans « Le direct », dont les résultats se remplissent tout seuls." : "Cochez maintenant vos pronostics."}`;
+  S.source = `${String(g.source_cotes || "Cotes relevées sur le web")}${g.releve ? ", le " + new Date(g.releve).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : ""}. ${missing ? plural(missing, "match sans cote complète", "matchs sans cote complète") + " : saisissez-la si vous l'avez. " : ""}${closed ? `Grille clôturée : la FDJ ne prend plus de mise. ${kept && kept.choices.some((c) => c.length) ? "Vos cases cochées sont gardées" : "Cochez le jeu que vous avez joué"} : les résultats s'affichent sous chaque match à mesure qu'ils sont relevés (environ toutes les heures), et « Le direct », plus bas, suit vos chances et votre gain possible.` : "Cochez maintenant vos pronostics."}`;
   fitMatches(); applyOfficialResults(false); renderAll(); saveDraft();
-  $("#bulletin").scrollIntoView();
+  (closed ? $("#source-note") : $("#bulletin")).scrollIntoView();
+}
+// Grille FDJ du moment qui correspond au bulletin en cours : même lien officiel, ou même formule et mêmes matchs dans
+// le même ordre. Sert aux bulletins chargés avant l'arrivée des résultats automatiques, et aux grilles enregistrées.
+function findOfficialFor() {
+  if (S.example) return null;
+  const n = S.matches.length;
+  return S.official.find((g) => g.formule === S.formula && Array.isArray(g.matchs) && g.matchs.length === n &&
+    ((S.fdj && fdjLink(g.lien_fdj) === S.fdj) || g.matchs.every((m, i) => S.matches[i].label === `${String(m.d || "")} – ${String(m.e || "")}`))) || null;
 }
 // Deux sources : le fichier grilles.json publié avec la page (lisible par tous, même sans compte)
 // et la base de l'application (visiteurs connectés). Pour chaque grille, le relevé le plus récent l'emporte.
@@ -2985,6 +3026,7 @@ function mergeOfficial() {
   }
   S.official = [...byId.values()].sort((a, b) => String(a.cloture).localeCompare(String(b.cloture)));
   renderOfficial();
+  if (!S.officialId) { const g = findOfficialFor(); if (g) { S.officialId = g.id; saveDraft(); } }
   applyOfficialResults(true);
 }
 // Résultats officiels d'une grille : 0 = 1, 1 = N, 2 = 2, -1 = annulé, null = pas encore connu.
@@ -3060,7 +3102,12 @@ document.addEventListener("click", async (ev) => {
   if (t.dataset.og) { S.reduce.goal = t.dataset.og; renderReduce(); saveDraft(); return; }
   if (t.dataset.fiche != null) { openFiche(+t.dataset.fiche); return; }
   if (t.dataset.ol) { S.reduce.loss = +t.dataset.ol; renderReduce(); saveDraft(); return; }
-  if (t.dataset.r !== undefined) { const i = +t.dataset.r, v = +t.dataset.v; S.results[i] = S.results[i] === v ? null : v; t.parentElement.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", S.results[i] === +b.dataset.v)); renderVerdict(); saveDraft(); return; }
+  if (t.dataset.r !== undefined) {
+    const i = +t.dataset.r, v = +t.dataset.v; S.results[i] = S.results[i] === v ? null : v;
+    t.parentElement.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", S.results[i] === +b.dataset.v));
+    const sc = t.closest(".res-row") && t.closest(".res-row").querySelector(".res-sc"); if (sc) { const s = resScore(i); sc.textContent = s ? " · " + s : ""; }
+    renderResLines(); renderVerdict(); saveDraft(); return;
+  }
   if (t.dataset.open) { openItem(t.dataset.open); return; }
   if (t.dataset.official) { loadOfficial(t.dataset.official); return; }
   if (t.dataset.goal) { S.helper.goal = t.dataset.goal; renderHelper(); saveDraft(); return; }
