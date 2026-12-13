@@ -41,22 +41,23 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;color:inheri
 <body>
 
 <style>
-header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px max(4vw,16px);background:var(--ink);color:var(--paper)}
-.top .brand{font-weight:700;font-size:19px;letter-spacing:-.01em}.top .brand span{color:var(--accent)}
-.top nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
-.top nav a{color:var(--paper);text-decoration:none;font-size:14px;padding:10px 10px;border-radius:8px;min-height:44px;display:inline-flex;align-items:center}
+header.top{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;padding:6px max(4vw,16px);background:var(--ink);color:var(--paper)}
+.top .brand{font-weight:700;font-size:19px;letter-spacing:-.01em;padding:6px 0}.top .brand span{color:var(--accent)}
+.top nav{display:flex;gap:2px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}
+.top nav::-webkit-scrollbar{display:none}
+.top nav a{flex:none;color:var(--paper);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:8px;min-height:40px;display:inline-flex;align-items:center}
 .top nav a:hover{background:color-mix(in srgb,var(--paper) 14%,transparent)}
-.intro{padding:18px max(4vw,16px) 4px;max-width:1240px;margin:0 auto}
-.intro h1{font-size:clamp(22px,4.6vw,34px)}
-.intro p{max-width:62ch;color:var(--mute);margin:6px 0 0}
+@media(max-width:620px){.top nav{margin-left:-10px;width:calc(100% + 10px)}}
+html{scroll-padding-top:110px}@media(min-width:621px){html{scroll-padding-top:64px}}
+.intro{padding:14px max(4vw,16px) 0;max-width:1240px;margin:0 auto}
+.intro p{max-width:70ch;color:var(--mute);margin:0}
 </style>
 <header class="top">
   <div class="brand">Proba<span>Foot</span> · Loto Foot</div>
-  <nav><a href="#bulletin">Bulletin</a><a href="#systeme">Système</a><a href="#resultats">Direct</a><a href="#mes-grilles">Mes grilles</a><a href="#fiabilite">Fiabilité</a></nav>
+  <nav aria-label="Sections"><a href="#grilles-fdj">Grilles</a><a href="#bulletin">Bulletin</a><a href="#systeme">Système</a><a href="#resultats">Direct</a><a href="#mes-grilles">Mes grilles</a><a href="#fiabilite">Fiabilité</a></nav>
 </header>
 <header class="intro">
-  <h1>Cochez vos pronostics, la page calcule vos chances</h1>
-  <p>Saisissez les cotes et cochez 1, N ou 2 : chances de chaque rang, système réduit vérifié, grilles à jouer.</p>
+  <p>Choisissez une grille FDJ, réglez votre objectif, cochez : la page calcule vos chances, réduit la mise et suit les résultats.</p>
 </header>
 
 <style>
@@ -83,53 +84,85 @@ header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 
 .m .info{grid-column:2/5;font-size:13px;color:var(--mute);margin:0}.m .info b{color:var(--ink);font-weight:500}
 .m .res-line{grid-column:2/5;font-size:14px;margin:2px 0 0;padding:6px 10px;border-radius:8px;background:var(--soft);border-left:3px solid var(--ink)}
 .m .res-line b{font-weight:700}.m .res-line .in{color:var(--good);font-weight:700}.m .res-line .out{color:var(--accent);font-weight:700}
-.official{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 14px;background:var(--soft)}
-.official h3{font-size:15px;margin:0 0 6px}
-.og{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
-.og:first-of-type{border-top:0}.og .t{font-weight:700}.og .d{font-size:13px;color:var(--mute)}
-.helper{border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 14px}
-.helper h3{font-size:15px;margin:0 0 4px}.helper .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
-.helper input{width:96px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--soft);font-size:16px}
-.helper .seg button{font-size:14px}
-.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.official-wrap{padding-top:12px;padding-bottom:0}
+.official h2{font-size:20px}.official>p{margin:4px 0 6px}
+#official-list{display:grid;gap:0 24px}@media(min-width:900px){#official-list{grid-template-columns:1fr 1fr}}
+.og{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.og .t{font-weight:700}.og .d{font-size:13px;color:var(--mute)}
+.og .tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;margin-left:6px;vertical-align:1px;background:var(--soft);color:var(--mute)}
+.og .tag.open{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good)}.og .tag.cur{background:var(--ink);color:var(--paper)}
+.og.cur .t{color:var(--accent)}
+.bulletin-head h2{margin-bottom:2px}.bulletin-head p{margin:0}
+.reglages{border:1px solid var(--line);border-radius:12px;margin:0 0 12px;background:var(--soft)}
+.reglages>summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;cursor:pointer;list-style:none;padding:12px 12px 12px 34px;position:relative;min-height:48px}
+.reglages>summary::-webkit-details-marker{display:none}.reglages>summary::before{content:"▸";position:absolute;left:13px;top:12px}.reglages[open]>summary::before{content:"▾"}
+.rg-t{font-weight:700;font-size:16px}.rg-s{font-size:14px;color:var(--mute)}
+.reglages>:not(summary){margin-left:12px;margin-right:12px}.reglages>:last-child{margin-bottom:12px}
+.reglages .rg-why{margin-top:-4px}
+.reglages .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.reglages .row input{width:110px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--paper);font-size:16px}
+.reglages .seg button{font-size:14px}.reglages .field{margin:8px 0}
+.reglages .perso summary{background:var(--paper)}.reglages .filt-grid input{background:var(--paper)}
+.helper{border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 12px}
+.helper h3{font-size:15px;margin:0}.helper .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 0}
+.helper input{width:84px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--soft);font-size:16px}
+.helper #h-out:empty{display:none}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:flex-start}
+.tools .more{position:relative}.tools .more>summary{list-style:none;display:inline-flex;align-items:center}.tools .more>summary::-webkit-details-marker{display:none}
+.tools .more-in{position:absolute;z-index:20;bottom:calc(100% + 6px);left:0;display:flex;flex-direction:column;gap:6px;padding:8px;min-width:210px;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+#b-odds[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.matches.no-odds .odd{display:none}.matches.no-odds .m .no{grid-row:span 2}
 .sumbar{position:sticky;bottom:0;margin:12px -16px -16px;padding:10px 16px;background:var(--ink);color:var(--paper);border-radius:0 0 13px 13px;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}
 .sumbar b{font-size:16px}
 @media(min-width:900px){.sumbar{display:none}}
 </style>
+<section class="wide official-wrap" id="grilles-fdj" aria-labelledby="t-official" hidden>
+  <div class="card official" id="official">
+    <h2 id="t-official">Grilles FDJ du moment</h2>
+    <p class="small mute">Chargez une grille : équipes, cotes et répartition des joueurs sont remplies pour vous, et les résultats arrivent tout seuls.</p>
+    <div id="official-list"></div>
+  </div>
+</section>
 <main class="layout">
 <section class="card" id="bulletin" aria-labelledby="t-bulletin">
   <div class="bulletin-head">
-    <div><h2 id="t-bulletin">Bulletin</h2><div class="seg" id="formulas" role="group" aria-label="Formule"></div></div>
-    <div style="flex:1 1 220px"><label for="nom">Nom de la grille</label><input class="name" id="nom" placeholder="Ex. LF7 du samedi" maxlength="60"></div>
+    <div><h2 id="t-bulletin">Bulletin</h2><p class="small mute" id="bul-sub"></p></div>
+    <div class="seg" id="formulas" role="group" aria-label="Formule"></div>
   </div>
-  <div class="official" id="official" hidden><h3>Grilles FDJ du moment</h3><div id="official-list"></div></div>
-  <div class="helper" id="helper">
-    <h3>Aide : une grille conseillée pour votre mise</h3>
-    <p class="lock-note" id="h-lock" hidden></p>
-    <div id="h-body">
-    <div class="row"><label for="h-budget">Mise maximale</label><input id="h-budget" type="number" inputmode="numeric" min="1" max="1000" value="16"><span>€</span></div>
-    <div class="row"><div class="seg" id="h-goal" role="group" aria-label="Objectif"><button type="button" data-goal="rang1" aria-pressed="true">Viser le rang 1</button><button type="button" data-goal="un-rang" aria-pressed="false">Au moins un rang</button><button type="button" data-goal="gain" aria-pressed="false">Viser le gain</button><button type="button" data-goal="min-gain" aria-pressed="false">Gain minimal</button></div></div>
+  <details class="reglages" id="reglages" open>
+    <summary><span class="rg-t">Vos réglages</span><span class="rg-s" id="rg-state"></span></summary>
+    <p class="hint rg-why">Réglés une seule fois : ils servent à la grille conseillée et au système réduit.</p>
+    <div class="field"><span class="lab">Objectif</span><div class="seg" id="h-goal" role="group" aria-label="Objectif"><button type="button" data-goal="rang1" aria-pressed="true">Viser le rang 1</button><button type="button" data-goal="un-rang" aria-pressed="false">Au moins un rang</button><button type="button" data-goal="gain" aria-pressed="false">Viser le gain</button><button type="button" data-goal="min-gain" aria-pressed="false">Gain minimal</button></div></div>
     <div class="row" id="h-min-row" hidden><label for="h-min">Au moins</label><input id="h-min" type="number" inputmode="numeric" min="1000" step="1000" value="50000"><span>€ au <span id="h-min-rank">15/15</span></span></div>
     <div class="row" id="h-loss-row" hidden><span class="lab">Chances perdues au plus</span><div class="seg" id="h-loss" role="group" aria-label="Chances perdues au plus"><button type="button" data-loss="10" aria-pressed="false">10&nbsp;%</button><button type="button" data-loss="25" aria-pressed="true">25&nbsp;%</button></div></div>
-    <details class="perso" id="h-perso"><summary>Personnaliser : nombre de 1, de N, de 2 <span class="perso-state" id="h-perso-state"></span></summary>
-      <div class="perso-grid"><span class="perso-k" aria-hidden="true">1</span><select id="h-m0" aria-label="Nombre de 1 : réglage"><option value="libre">Libre</option><option value="exact">Exactement</option><option value="min">Au moins</option><option value="max">Au plus</option></select><input id="h-v0" type="number" inputmode="numeric" min="0" max="15" aria-label="Nombre de matchs avec 1 coché"><span class="perso-k" aria-hidden="true">N</span><select id="h-m1" aria-label="Nombre de N : réglage"><option value="libre">Libre</option><option value="exact">Exactement</option><option value="min">Au moins</option><option value="max">Au plus</option></select><input id="h-v1" type="number" inputmode="numeric" min="0" max="15" aria-label="Nombre de matchs avec N coché"><span class="perso-k" aria-hidden="true">2</span><select id="h-m2" aria-label="Nombre de 2 : réglage"><option value="libre">Libre</option><option value="exact">Exactement</option><option value="min">Au moins</option><option value="max">Au plus</option></select><input id="h-v2" type="number" inputmode="numeric" min="0" max="15" aria-label="Nombre de matchs avec 2 coché"></div>
-      <p class="hint" id="h-perso-hint"></p>
-    </details>
     <p class="hint" id="h-hint"></p>
     <div id="h-gaps"></div>
-    <div class="row"><button class="btn primary" id="b-help" type="button">Proposer une grille</button><button class="btn" id="b-undo" type="button" hidden>Annuler</button></div>
+    <details class="perso" id="r-filt"><summary>Nombre de 1, de N, de 2 et de surprises <span class="perso-state" id="r-filt-state"></span></summary>
+      <div class="filt-grid"><span></span><span class="small mute">Au moins</span><span class="small mute">Au plus</span><span class="perso-k">1</span><input id="f-lo0" type="number" inputmode="numeric" min="0" max="15" placeholder="libre" aria-label="Nombre de 1 : au moins"><input id="f-hi0" type="number" inputmode="numeric" min="0" max="15" placeholder="libre" aria-label="Nombre de 1 : au plus"><span class="perso-k">N</span><input id="f-lo1" type="number" inputmode="numeric" min="0" max="15" placeholder="libre" aria-label="Nombre de N : au moins"><input id="f-hi1" type="number" inputmode="numeric" min="0" max="15" placeholder="libre" aria-label="Nombre de N : au plus"><span class="perso-k">2</span><input id="f-lo2" type="number" inputmode="numeric" min="0" max="15" placeholder="libre" aria-label="Nombre de 2 : au moins"><input id="f-hi2" type="number" inputmode="numeric" min="0" max="15" placeholder="libre" aria-label="Nombre de 2 : au plus"><span class="perso-k">Surprises</span><input id="f-lo3" type="number" inputmode="numeric" min="0" max="15" placeholder="libre" aria-label="Nombre de surprises : au moins"><input id="f-hi3" type="number" inputmode="numeric" min="0" max="15" placeholder="libre" aria-label="Nombre de surprises : au plus"></div>
+      <p class="hint" id="r-filt-hint"></p>
+      <p class="small" id="r-filt-count" aria-live="polite"></p>
+    </details>
+  </details>
+  <div class="helper" id="helper">
+    <h3>Grille conseillée</h3>
+    <p class="lock-note" id="h-lock" hidden></p>
+    <div id="h-body">
+    <div class="row"><label for="h-budget">Mise maximale</label><input id="h-budget" type="number" inputmode="numeric" min="1" max="1000" value="16"><span>€</span><button class="btn primary" id="b-help" type="button">Proposer une grille</button><button class="btn" id="b-undo" type="button" hidden>Annuler</button></div>
     <p class="small" id="h-out" aria-live="polite"></p>
     </div>
   </div>
-  <p class="sample" id="sample-note" hidden>Exemple chargé : équipes et cotes fictives. « Nouvelle grille » repart de zéro.</p>
+  <p class="sample" id="sample-note" hidden>Exemple chargé : équipes et cotes fictives. Chargez plutôt une grille FDJ du moment, ou « Plus… » puis « Nouvelle grille vide ».</p>
   <p class="sample" id="source-note" hidden></p>
   <div class="matches" id="matches"></div>
   <div class="tools">
-    <button class="btn" id="b-new" type="button">Nouvelle grille</button>
-    <button class="btn" id="b-example" type="button">Exemple</button>
-    <button class="btn" id="b-clear-odds" type="button">Effacer les cotes</button>
     <button class="btn" id="b-recopy" type="button">Recopier ma grille</button>
     <a class="btn ext" id="b-fdj" href="#" target="_blank" rel="noopener noreferrer" hidden>Ouvrir la grille sur le site FDJ</a>
+    <button class="btn" id="b-odds" type="button" aria-pressed="false">Afficher les cotes</button>
+    <details class="more"><summary class="btn">Plus…</summary><div class="more-in">
+      <button class="btn" id="b-new" type="button">Nouvelle grille vide</button>
+      <button class="btn" id="b-example" type="button">Charger l'exemple</button>
+      <button class="btn" id="b-clear-odds" type="button">Effacer les cotes</button>
+    </div></details>
   </div>
   <div class="sumbar" id="sumbar" aria-live="polite"></div>
 </section>
@@ -194,6 +227,7 @@ table.gains td{font-size:15px}.rng{display:block;font-size:12px;color:var(--mute
 .fiab-grille{border-top:1px solid var(--line);padding:10px 0}.fiab-grille h4{margin:0 0 4px;font-size:15px}
 details.tbl summary{cursor:pointer;font-size:14px;color:var(--mute);margin:6px 0}
 .lock-note{margin:8px 0 0;padding:10px 12px;border-left:3px solid var(--ink);border-radius:8px;background:var(--soft);font-size:14px}
+.rg-recap{font-size:14px;margin:4px 0 8px;padding:8px 10px;border-radius:8px;background:var(--soft)}.rg-recap a{color:inherit;font-weight:700}
 .gaps{margin:4px 0 8px;padding-left:20px}.gaps li{font-size:14px;margin:4px 0}.gaps .ok{font-weight:700}
 </style>
 <aside class="side">
@@ -206,19 +240,11 @@ details.tbl summary{cursor:pointer;font-size:14px;color:var(--mute);margin:6px 0
     <p class="small" id="share"></p>
     <div id="fdj"></div>
   </section>
-  <section class="card" aria-labelledby="t-gains">
-    <h2 id="t-gains">Gains estimés</h2>
-    <div class="hyp">
-      <label class="inline" for="g-pactole"><span>Pactole du rang 1</span><input id="g-pactole" type="number" inputmode="numeric" min="0" step="10000"><span>€</span></label>
-      <label class="inline" for="g-stakes"><span>Mises totales</span><input id="g-stakes" type="number" inputmode="numeric" min="10000" step="10000"><span>€</span></label>
-    </div>
-    <p class="hint" id="g-hyp"></p>
-    <div id="gains-body"></div>
-  </section>
-  <section class="card" aria-labelledby="t-reduire">
+  <section class="card" id="reduire" aria-labelledby="t-reduire">
     <h2 id="t-reduire">Réduire la mise</h2>
     <p class="lock-note" id="r-lock" hidden></p>
     <div id="r-body">
+    <p class="rg-recap" id="r-recap"></p>
     <div class="field"><span class="lab">Méthode</span><div class="seg" id="rkind" role="group" aria-label="Méthode de réduction"><button type="button" data-rk="garantie" aria-pressed="true">Garantie</button><button type="button" data-rk="optimise" aria-pressed="false">Optimisé</button></div></div>
     <p class="hint" id="rk-hint"></p>
     <div id="rk-garantie">
@@ -228,20 +254,21 @@ details.tbl summary{cursor:pointer;font-size:14px;color:var(--mute);margin:6px 0
       <label class="check" id="pond-wrap"><input type="checkbox" id="pond" checked> Pondérer par les probabilités</label>
     </div>
     <div class="field inline" id="budget-wrap" hidden><label for="budget">Nombre de grilles</label><input id="budget" type="number" inputmode="numeric" min="1" max="2000" value="10"></div>
-    <div id="rk-optimise" hidden>
-      <div class="field"><span class="lab">Objectif</span><div class="seg" id="ogoal" role="group" aria-label="Objectif du système"><button type="button" data-og="rang1" aria-pressed="true">Viser le rang 1</button><button type="button" data-og="gain" aria-pressed="false">Viser le gain</button><button type="button" data-og="gainmin" aria-pressed="false">Gain minimal</button></div></div>
-      <div class="field" id="oloss-row" hidden><span class="lab">Chances perdues au plus</span><div class="seg" id="oloss" role="group" aria-label="Chances perdues au plus"><button type="button" data-ol="10" aria-pressed="false">10&nbsp;%</button><button type="button" data-ol="25" aria-pressed="true">25&nbsp;%</button></div></div>
-      <div class="field inline" id="omin-row" hidden><label for="omin">Au moins</label><input id="omin" type="number" inputmode="numeric" min="1000" step="1000" value="50000"><span>€ au <span id="omin-rank">15/15</span></span></div>
-      <p class="hint" id="o-hint"></p>
-    </div>
-    <details class="perso" id="r-filt"><summary>Filtres des grilles : nombre de 1, de N, de 2 et de surprises <span class="perso-state" id="r-filt-state"></span></summary>
-      <div class="filt-grid"><span></span><span class="small mute">Au moins</span><span class="small mute">Au plus</span><span class="perso-k">1</span><input id="f-lo0" type="number" inputmode="numeric" min="0" max="15" placeholder="libre" aria-label="Nombre de 1 : au moins"><input id="f-hi0" type="number" inputmode="numeric" min="0" max="15" placeholder="libre" aria-label="Nombre de 1 : au plus"><span class="perso-k">N</span><input id="f-lo1" type="number" inputmode="numeric" min="0" max="15" placeholder="libre" aria-label="Nombre de N : au moins"><input id="f-hi1" type="number" inputmode="numeric" min="0" max="15" placeholder="libre" aria-label="Nombre de N : au plus"><span class="perso-k">2</span><input id="f-lo2" type="number" inputmode="numeric" min="0" max="15" placeholder="libre" aria-label="Nombre de 2 : au moins"><input id="f-hi2" type="number" inputmode="numeric" min="0" max="15" placeholder="libre" aria-label="Nombre de 2 : au plus"><span class="perso-k">Surprises</span><input id="f-lo3" type="number" inputmode="numeric" min="0" max="15" placeholder="libre" aria-label="Nombre de surprises : au moins"><input id="f-hi3" type="number" inputmode="numeric" min="0" max="15" placeholder="libre" aria-label="Nombre de surprises : au plus"></div>
-      <p class="hint" id="r-filt-hint"></p>
-      <p class="small" id="r-filt-count" aria-live="polite"></p>
-    </details>
+    <p class="hint" id="o-hint" hidden></p>
     <button class="btn primary" id="build" type="button" disabled>Chargement…</button>
     <p class="err" id="build-err" role="alert"></p>
     </div>
+  </section>
+  <section class="card" aria-labelledby="t-gains">
+    <h2 id="t-gains">Gains estimés</h2>
+    <div id="gains-body"></div>
+    <details class="tbl hyp-wrap"><summary>Hypothèses : pactole et mises totales</summary>
+    <div class="hyp">
+      <label class="inline" for="g-pactole"><span>Pactole du rang 1</span><input id="g-pactole" type="number" inputmode="numeric" min="0" step="10000"><span>€</span></label>
+      <label class="inline" for="g-stakes"><span>Mises totales</span><input id="g-stakes" type="number" inputmode="numeric" min="10000" step="10000"><span>€</span></label>
+    </div>
+    <p class="hint" id="g-hyp"></p>
+    </details>
   </section>
 </aside>
 </main>
@@ -257,7 +284,7 @@ details.tbl summary{cursor:pointer;font-size:14px;color:var(--mute);margin:6px 0
 @supports (grid-template-rows:subgrid){.tile{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:2px}.tile .v{margin-top:0;align-self:end}}
 .stale{background:var(--accent);color:#fff;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:14px}
 .grids{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
-.blk{border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--paper)}
+.blk{border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--paper);max-width:100%;overflow-x:auto}
 .blk table{width:auto;font-size:14px}.blk th,.blk td{padding:3px 6px;text-align:center;border-bottom:1px solid var(--line)}.blk th:first-child{font-weight:500}
 .blk td.m{text-align:left;color:var(--mute)}.blk td.base{color:var(--mute)}.blk td.v{font-weight:700}
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
@@ -280,16 +307,33 @@ textarea.copy{width:100%;min-height:140px;margin-top:10px;border:1px solid var(-
 .live{margin:6px 0 14px;padding-bottom:12px;border-bottom:1px solid var(--line)}.live-head{font-size:14px;color:var(--mute);margin:0}
 .live .tiles{margin:10px 0}.live p{margin:8px 0}.live-bar[hidden]{display:none}
 @media(min-width:900px){.live-bar{display:flex}.live-bar[hidden]{display:none}}
+.res-edit{margin:12px 0 0;border-top:1px solid var(--line);padding-top:4px}.res-edit>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.rg-sum{font-size:15px;margin:10px 0 6px}
+.rg-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0 12px}
+.rg-item{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--paper)}
+.rg-item .h{display:flex;justify-content:space-between;gap:6px;align-items:baseline}.rg-item .n{font-weight:700}
+.rg-item .sc{font-size:20px;font-weight:700}.rg-item .s{font-size:12px;color:var(--mute)}
+.rg-item.best{border:2px solid var(--good);padding:7px 9px}.rg-item.win{background:color-mix(in srgb,var(--good) 12%,transparent)}
+.rg-item.out{opacity:.6}.rg-item .s.good{color:var(--good);font-weight:700}
+.blk td.hit{background:color-mix(in srgb,var(--good) 20%,transparent);color:var(--good)}
+.blk td.miss{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);text-decoration:line-through}
+.blk td.rescol,.blk th.rescol{border-left:2px solid var(--line);border-right:2px solid var(--line);font-weight:700;color:var(--ink)}
+.blk tfoot td{font-weight:700;border-bottom:0}.blk tfoot td.ok0{color:var(--good)}.blk tfoot td.ko{color:var(--mute)}
+.blk th.best{background:var(--good);color:#fff;border-radius:6px 6px 0 0}
+.legend-res{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin:6px 0}.legend-res i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px}
 </style>
 <section class="wide" id="resultats" aria-labelledby="t-res">
   <div class="card">
     <h2 id="t-res">Le direct</h2>
-    <p class="small mute">Pour une grille chargée depuis « Grilles FDJ du moment », les résultats se remplissent tout seuls à mesure qu'ils sont relevés (environ toutes les heures, au temps réglementaire, vérifiés sur deux sources). Vous pouvez aussi taper chaque résultat vous-même dès la fin du match (« × » : match annulé ou reporté, compté juste pour tous). ProbaFoot recalcule aussitôt vos chances, votre gain possible et le nombre de joueurs encore en course.</p>
     <p class="small" id="res-auto" aria-live="polite"></p>
     <div id="live" aria-live="polite"></div>
-    <div id="res-rows"></div>
+    <div id="res-grids"></div>
+    <details class="res-edit" id="res-edit"><summary>Saisir ou corriger un résultat</summary>
+      <p class="small mute">Pour une grille chargée depuis « Grilles FDJ du moment », les résultats arrivent tout seuls (environ toutes les heures, au temps réglementaire, vérifiés sur deux sources). Vous pouvez aussi taper un résultat dès la fin du match (« × » : match annulé ou reporté, compté juste pour tous).</p>
+      <div id="res-rows"></div>
+      <div class="actions"><button class="btn" id="b-clear-res" type="button">Effacer les résultats</button></div>
+    </details>
     <div id="res-out"></div>
-    <div class="actions"><button class="btn" id="b-clear-res" type="button">Effacer les résultats</button></div>
     <div class="sumbar live-bar" id="live-bar" hidden></div>
   </div>
 </section>
@@ -299,8 +343,22 @@ textarea.copy{width:100%;min-height:140px;margin-top:10px;border:1px solid var(-
 .it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-top:1px solid var(--line);align-items:center}
 .it:first-child{border-top:0}.it .t{font-weight:700}.it .d{font-size:13px;color:var(--mute)}
 .it .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:end}
+.it .st{font-size:13px;margin-top:2px}.it .st b{font-weight:700}.it .st .good{color:var(--good)}.it .st .bad{color:var(--accent)}
+.it.cur{background:color-mix(in srgb,var(--accent) 6%,transparent);margin:0 -16px;padding-left:16px;padding-right:16px}
+@media(max-width:560px){.it{grid-template-columns:1fr}.it .acts{justify-content:start}}
+.save-row{margin:8px 0 0}.save-row label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.save-in{display:flex;gap:8px;flex-wrap:wrap}.save-in .name{flex:1 1 200px;width:auto}
 .badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--soft);margin-left:6px}
 </style>
+<section class="wide" id="mes-grilles" aria-labelledby="t-mes">
+  <div class="card">
+    <h2 id="t-mes">Mes grilles</h2>
+    <p class="small mute" id="store-note">Enregistrées sur cet appareil.</p>
+    <div class="save-row"><label for="nom">Nom de la grille en cours</label><div class="save-in"><input class="name" id="nom" placeholder="Ex. LF7 du samedi" maxlength="60"><button class="btn primary" id="b-save" type="button">Enregistrer</button></div></div>
+    <p class="small" id="save-msg" aria-live="polite"></p>
+    <div class="saved" id="saved"></div>
+  </div>
+</section>
 <section class="wide" id="fiabilite" aria-labelledby="t-fiab">
   <div class="card">
     <h2 id="t-fiab">Fiabilité : nos chiffres vérifiés</h2>
@@ -310,22 +368,14 @@ textarea.copy{width:100%;min-height:140px;margin-top:10px;border:1px solid var(-
     <div id="fiab-grilles"><p class="small mute">Chargement…</p></div>
   </div>
 </section>
-<section class="wide" id="mes-grilles" aria-labelledby="t-mes">
-  <div class="card">
-    <h2 id="t-mes">Mes grilles</h2>
-    <p class="small mute" id="store-note">Enregistrées sur cet appareil.</p>
-    <div class="actions" style="margin-top:4px"><button class="btn" id="b-save" type="button">Enregistrer la grille en cours</button></div>
-    <p class="small" id="save-msg" aria-live="polite"></p>
-    <div class="saved" id="saved"></div>
-  </div>
-</section>
 
 <style>
 footer{max-width:1240px;margin:0 auto;padding:8px max(4vw,16px) 48px;font-size:13px;color:var(--mute)}
 footer p{max-width:80ch}
+footer details.method summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 </style>
 <footer>
-  <p>Probabilités : cotes du bookmaker, marge retirée par la méthode de Shin puis recalibrées comme le moteur ProbaFoot (validé sur 18 412 matchs de 2024 à 2026). Ajouter les pourcentages de victoires à domicile, de nuls et de victoires à l'extérieur des équipes n'améliore pas ces probabilités (testé sur les mêmes matchs) : les cotes en tiennent déjà compte. Sans cote, la page utilise les fréquences moyennes (44 % / 26 % / 30 %). Les matchs sont supposés indépendants. « Viser le gain » et le gain moyen du rang 1 : estimation classique des jeux de répartition, d'après la part des mises des joueurs publiée par la FDJ (parts arrondies prises par excès), en supposant leurs choix indépendants d'un match à l'autre ; cette répartition évolue jusqu'à la clôture, et seul le rang 1 est pris en compte. Les grands favoris (70 % ou plus) et 28 grands clubs ne font pas plus de contre-performances que ne l'annoncent leurs cotes (testé sur les mêmes matchs) : l'écart exploitable est dans les mises des joueurs, pas dans les résultats. Gains estimés : 70 % des mises reviennent aux gagnants, partagés entre les rangs selon le règlement (45/55 au Loto Foot 7 et 8, 40/20/20/20 au 12 et au 15), avec le pactole comme minimum garanti du rang 1 ; le nombre de gagnants à chaque rang est estimé d'après la répartition des joueurs, et les mises totales d'après les rapports officiels de grilles comparables (modifiables). Quand personne n'atteint un rang, la FDJ abaisse les seuils : ce cas n'est pas modélisé. Système optimisé : ses grilles sont des combinaisons distinctes de vos choix, et une seule peut faire le rang 1 ; sa chance de rang 1 est donc la somme de leurs probabilités, et « viser le rang 1 » prend les plus probables, ce qui est optimal. « Viser le gain » cherche le jeu au gain moyen du rang 1 le plus élevé sans perdre plus de 10 ou 25 % de chances : sur 800 cas d'essai vérifiés de façon exhaustive, sa recherche a toujours trouvé le meilleur jeu possible. Réglages de l'aide (nombre de 1, de N, de 2) : toutes les façons de cocher un match sont permises, et la grille proposée est la meilleure pour l'objectif choisi parmi celles qui respectent vos réglages ; vérifié par force brute sur 260 bulletins d'essai, pour chacun des quatre objectifs. Le direct : les résultats connus sont fixés, les matchs à jouer gardent leurs chances d'avant-match (calcul exact, vérifié par force brute) ; les joueurs encore en course et les gains viennent de la répartition des mises, avec les mêmes hypothèses que « Gains estimés ». Résultats automatiques : relevés environ toutes les heures pour les grilles de « Grilles FDJ du moment », au temps réglementaire, et retenus seulement quand deux sources indépendantes concordent ; le résultat officiel reste celui de la FDJ. Filtres des grilles : seules les combinaisons qui les respectent sont jouées ; avec une garantie, la page couvre toutes ces combinaisons (vérifié une à une) et indique la part des cas où le résultat sort des filtres. Fiche du match : chances ProbaFoot, part des joueurs et cotes du dernier relevé ; l'évolution compare les relevés du matin successifs (six au plus), dont les chiffres viennent des mêmes sources. Règles : règlement Loto Sports homologué par l'ANJ (décision 2026-PR-087). Tout le calcul se fait dans votre navigateur.</p>
+  <details class="method"><summary>Méthode et hypothèses de calcul</summary><p>Probabilités : cotes du bookmaker, marge retirée par la méthode de Shin puis recalibrées comme le moteur ProbaFoot (validé sur 18 412 matchs de 2024 à 2026). Ajouter les pourcentages de victoires à domicile, de nuls et de victoires à l'extérieur des équipes n'améliore pas ces probabilités (testé sur les mêmes matchs) : les cotes en tiennent déjà compte. Sans cote, la page utilise les fréquences moyennes (44 % / 26 % / 30 %). Les matchs sont supposés indépendants. « Viser le gain » et le gain moyen du rang 1 : estimation classique des jeux de répartition, d'après la part des mises des joueurs publiée par la FDJ (parts arrondies prises par excès), en supposant leurs choix indépendants d'un match à l'autre ; cette répartition évolue jusqu'à la clôture, et seul le rang 1 est pris en compte. Les grands favoris (70 % ou plus) et 28 grands clubs ne font pas plus de contre-performances que ne l'annoncent leurs cotes (testé sur les mêmes matchs) : l'écart exploitable est dans les mises des joueurs, pas dans les résultats. Gains estimés : 70 % des mises reviennent aux gagnants, partagés entre les rangs selon le règlement (45/55 au Loto Foot 7 et 8, 40/20/20/20 au 12 et au 15), avec le pactole comme minimum garanti du rang 1 ; le nombre de gagnants à chaque rang est estimé d'après la répartition des joueurs, et les mises totales d'après les rapports officiels de grilles comparables (modifiables). Quand personne n'atteint un rang, la FDJ abaisse les seuils : ce cas n'est pas modélisé. Système optimisé : ses grilles sont des combinaisons distinctes de vos choix, et une seule peut faire le rang 1 ; sa chance de rang 1 est donc la somme de leurs probabilités, et « viser le rang 1 » prend les plus probables, ce qui est optimal. « Viser le gain » cherche le jeu au gain moyen du rang 1 le plus élevé sans perdre plus de 10 ou 25 % de chances : sur 800 cas d'essai vérifiés de façon exhaustive, sa recherche a toujours trouvé le meilleur jeu possible. Réglages de l'aide (nombre de 1, de N, de 2) : toutes les façons de cocher un match sont permises, et la grille proposée est la meilleure pour l'objectif choisi parmi celles qui respectent vos réglages ; vérifié par force brute sur 260 bulletins d'essai, pour chacun des quatre objectifs. Le direct : les résultats connus sont fixés, les matchs à jouer gardent leurs chances d'avant-match (calcul exact, vérifié par force brute) ; les joueurs encore en course et les gains viennent de la répartition des mises, avec les mêmes hypothèses que « Gains estimés ». Résultats automatiques : relevés environ toutes les heures pour les grilles de « Grilles FDJ du moment », au temps réglementaire, et retenus seulement quand deux sources indépendantes concordent ; le résultat officiel reste celui de la FDJ. Filtres des grilles : seules les combinaisons qui les respectent sont jouées ; avec une garantie, la page couvre toutes ces combinaisons (vérifié une à une) et indique la part des cas où le résultat sort des filtres. Fiche du match : chances ProbaFoot, part des joueurs et cotes du dernier relevé ; l'évolution compare les relevés du matin successifs (six au plus), dont les chiffres viennent des mêmes sources. Règles : règlement Loto Sports homologué par l'ANJ (décision 2026-PR-087). Tout le calcul se fait dans votre navigateur.</p></details>
   <p>En moyenne, 70 centimes par euro misé reviennent à l'ensemble des joueurs : aucun système ne rend le jeu gagnant, il change seulement la façon de répartir vos chances. Jouer comporte des risques : endettement, isolement, dépendance. Pour être aidé, appelez le 09 74 75 13 13 (appel non surtaxé). Les jeux d'argent sont interdits aux mineurs.</p>
   <p>ProbaFoot est un outil gratuit et indépendant, sans lien avec la FDJ. Loto Foot est une marque de la FDJ. Aucun gain n'est garanti. ProbaFoot ne crée aucun code de jeu : le code à présenter en point de vente se génère uniquement sur le site ou l'appli de la FDJ.</p>
 </footer>
@@ -2169,7 +2219,7 @@ function histFor(g, i) {
 // Lien vers la page officielle d'une grille : uniquement une page « grilles » du site Parions Sport Point de Vente.
 const FDJ_GRID = /^https:\/\/www\.pointdevente\.parionssport\.fdj\.fr\/grilles\/loto-foot\/loto-foot-(7|8|12|15)\/\d{1,9}$/;
 const fdjLink = (u) => (typeof u === "string" && FDJ_GRID.test(u) ? u : null);
-const S = { fdj: null, formula: "LF7", name: "", example: false, matches: [], results: [], reduce: { g: 1, part: "100", pond: true, budget: 10, kind: "garantie", goal: "rang1", loss: 25, minGain: 50000, filters: { counts: [[null, null], [null, null], [null, null]], surprises: [null, null] } }, helper: { budget: 16, goal: "rang1", loss: 25, minGain: 50000, counts: [{ m: "libre", v: null }, { m: "libre", v: null }, { m: "libre", v: null }] }, pactole: null, gains: { pactole: null, stakes: null }, system: null, sig: "", savedId: null, source: "", official: [], officialId: null, autoRes: {}, undo: null };
+const S = { fdj: null, formula: "LF7", name: "", example: false, matches: [], results: [], reduce: { g: 1, part: "100", pond: true, budget: 10, kind: "garantie", goal: "rang1", loss: 25, minGain: 50000, filters: { counts: [[null, null], [null, null], [null, null]], surprises: [null, null] } }, helper: { budget: 16, goal: "rang1", loss: 25, minGain: 50000, counts: [{ m: "libre", v: null }, { m: "libre", v: null }, { m: "libre", v: null }] }, pactole: null, gains: { pactole: null, stakes: null }, system: null, sig: "", savedId: null, source: "", official: [], officialId: null, autoRes: {}, undo: null, showOdds: null };
 
 function loadDraft() {
   const d = store.get("probafoot.brouillon.v1");
@@ -2180,6 +2230,7 @@ function loadDraft() {
   S.results = (src.results || []).slice(0, S.matches.length);
   if (src.reduce) Object.assign(S.reduce, src.reduce);
   if (src.helper) Object.assign(S.helper, src.helper);
+  migrateSettings(src);
   S.pactole = Number.isFinite(+src.pactole) && +src.pactole > 0 ? +src.pactole : null;
   S.fdj = fdjLink(src.fdj);
   S.officialId = typeof src.officialId === "string" ? src.officialId : null;
@@ -2187,6 +2238,21 @@ function loadDraft() {
   fitMatches();
   if (src.systeme) { restoreSystem(src.systeme); if (S.system && typeof src.systeme.sig === "string") S.sig = src.systeme.sig; }
 }
+// Réglages communs (grille conseillée et système) : objectif, chances perdues et montant dans S.helper, fourchettes
+// du nombre de 1, N, 2 et de surprises dans S.reduce.filters. Les anciens brouillons avaient deux jeux de réglages.
+const GOAL_TO_OPT = { rang1: "rang1", "un-rang": "rang1", gain: "gain", "min-gain": "gainmin" };
+const OPT_TO_GOAL = { rang1: "rang1", gain: "gain", gainmin: "min-gain" };
+function migrateSettings(src) {
+  const f = src.reduce && src.reduce.filters;
+  const anyF = f && ((f.counts || []).some((x) => Array.isArray(x) && (x[0] != null || x[1] != null)) || (Array.isArray(f.surprises) && (f.surprises[0] != null || f.surprises[1] != null)));
+  const hc = src.helper && Array.isArray(src.helper.counts) ? src.helper.counts : null;
+  if (!anyF && hc && hc.some((c) => c && c.m && c.m !== "libre" && Number.isFinite(c.v))) {
+    S.reduce.filters = { counts: [0, 1, 2].map((k) => { const c = hc[k] || {}; const v = Number.isFinite(c.v) ? c.v : null; return c.m === "exact" ? [v, v] : c.m === "min" ? [v, null] : c.m === "max" ? [null, v] : [null, null]; }), surprises: [null, null] };
+  }
+  delete S.helper.counts;
+  if (!["rang1", "un-rang", "gain", "min-gain"].includes(S.helper.goal)) S.helper.goal = "rang1";
+}
+const optGoal = () => GOAL_TO_OPT[S.helper.goal] || "rang1";
 let draftTimer = 0;
 const saveDraft = () => { clearTimeout(draftTimer); draftTimer = setTimeout(() => store.set("probafoot.brouillon.v1", { formula: S.formula, name: S.name, example: S.example, matches: S.matches, results: S.results, reduce: S.reduce, helper: S.helper, source: S.source, pactole: S.pactole, gains: S.gains, fdj: S.fdj, officialId: S.officialId, systeme: systemFollowed() ? { ...systemRecord(), sig: S.sig } : null }), 300); };
 
@@ -2230,7 +2296,10 @@ function restoreSystem(x) {
       const o = x.o || {}, F = PF.FORMULAS[S.formula];
       const info = PF.optimizedInfo(F, matches.map((m) => m.probs), matches.map((m) => m.choices.slice().sort()), S.matches.map((m) => m.crowd), grids, { ...gainAssumptions(), filters: x.f || null });
       S.system.opt = { ...info, objective: GOAL_NAMES[o.goal] ? o.goal : "rang1", maxLoss: o.loss != null ? o.loss : 0.25, target: o.min, budget: x.b || grids.length, method: x.meth || "grilles enregistrées", fewer: grids.length < (x.b || grids.length) };
-      Object.assign(S.reduce, { kind: "optimise", goal: S.system.opt.objective, loss: Math.round(100 * S.system.opt.maxLoss), minGain: o.min || S.reduce.minGain, budget: x.b || S.reduce.budget });
+      Object.assign(S.reduce, { kind: "optimise", budget: x.b || S.reduce.budget });
+      if (S.system.opt.objective !== optGoal()) S.helper.goal = OPT_TO_GOAL[S.system.opt.objective] || "rang1";
+      if (S.system.opt.objective === "gain") S.helper.loss = Math.round(100 * S.system.opt.maxLoss);
+      if (S.system.opt.objective === "gainmin" && o.min) S.helper.minGain = o.min;
     } else Object.assign(S.reduce, { kind: "garantie", g: x.g, part: x.m === "complet" ? "100" : x.m === "budget" ? "budget" : String(Math.round(100 * x.t)), pond: !!x.p, budget: x.b || S.reduce.budget });
   } catch (e) { S.system = null; }
 }
@@ -2423,11 +2492,11 @@ function renderFilters() {
     }
   });
   const t = filtersText(activeFilters());
-  $("#r-filt-state").textContent = t ? "Réglé : " + t : "Aucun filtre";
+  $("#r-filt-state").textContent = t ? "Réglé : " + t : "Libre : aucune fourchette";
   $("#r-filt-state").classList.toggle("on", !!t);
   const probs = S.matches.map(probsOf), ex = [0, 1, 2].map((k) => probs.reduce((a, p) => a + p[k], 0));
   const sur = probs.reduce((a, p) => a + 1 - Math.max(...p), 0);
-  $("#r-filt-hint").textContent = `Chaque grille du système doit respecter ces fourchettes ; laissez vide pour ne pas filtrer. 1, N, 2 : nombre de matchs joués avec cette issue dans la grille. Surprises : nombre de matchs où la grille ne joue pas l'issue la plus probable. En moyenne sur ce bulletin, il sort ${dec1(ex[0])} victoires à domicile, ${dec1(ex[1])} nuls, ${dec1(ex[2])} victoires à l'extérieur et ${dec1(sur)} surprises.`;
+  $("#r-filt-hint").textContent = `Laissez vide pour ne rien imposer. Grille conseillée : nombre de matchs où l'issue est cochée (un double 1N compte pour le 1 et pour le N). Système : chaque grille jouée respecte ces fourchettes. Surprises (système seulement) : matchs où la grille ne joue pas l'issue la plus probable. En moyenne sur ce bulletin, il sort ${dec1(ex[0])} victoires à domicile, ${dec1(ex[1])} nuls, ${dec1(ex[2])} victoires à l'extérieur et ${dec1(sur)} surprises.`;
   clearTimeout(filtTimer);
   filtTimer = setTimeout(countFiltered, 250);
 }
@@ -2470,28 +2539,39 @@ function renderReduce() {
   $("#pond").checked = S.reduce.pond; $("#pond").disabled = S.reduce.part === "budget";
   renderFilters();
   const opt = S.reduce.kind === "optimise";
-  if (!["rang1", "gain", "gainmin"].includes(S.reduce.goal)) S.reduce.goal = "rang1";
-  if (![10, 25].includes(S.reduce.loss)) S.reduce.loss = 25;
   document.querySelectorAll("#rkind button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.rk === S.reduce.kind));
-  $("#rk-garantie").hidden = opt; $("#rk-optimise").hidden = !opt;
+  $("#rk-garantie").hidden = opt;
   $("#rk-hint").textContent = opt
     ? "Vous fixez le nombre de grilles ; la page choisit, parmi les combinaisons de vos choix, celles qui servent le mieux votre objectif. Pas de garantie : chaque grille compte pour ses chances ou son gain."
     : "Système classique : si vos résultats sont dans vos choix, au moins une grille approche le bon résultat, à quelques erreurs près.";
   $("#budget-wrap").hidden = !opt && S.reduce.part !== "budget";
   $("#budget").value = S.reduce.budget;
-  const goal = S.reduce.goal, known = S.matches.filter((m) => m.crowd).length;
-  document.querySelectorAll("#ogoal button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.og === goal));
-  document.querySelectorAll("#oloss button").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.ol === S.reduce.loss));
-  $("#oloss-row").hidden = goal !== "gain"; $("#omin-row").hidden = goal !== "gainmin";
-  if (document.activeElement !== $("#omin")) $("#omin").value = S.reduce.minGain;
-  $("#omin-rank").textContent = `${n}/${n}`;
+  const goal = S.helper.goal, known = S.matches.filter((m) => m.crowd).length;
   const need = "Il faut la répartition des mises des joueurs, publiée par la FDJ : chargez une grille FDJ du moment.";
+  $("#o-hint").hidden = !opt;
   $("#o-hint").textContent = goal === "rang1"
     ? "Les combinaisons les plus probables de vos choix : aucun autre jeu d'autant de grilles n'a plus de chances de rang 1."
+    : goal === "un-rang"
+    ? "« Au moins un rang » se joue plutôt avec la méthode Garantie. En optimisé, la page prend les combinaisons les plus probables de vos choix."
     : !known ? need
     : goal === "gain"
-    ? `Parmi les jeux qui perdent au plus ${S.reduce.loss}${NB}% de chances de rang 1, celui dont le rang 1 rapporterait le plus en moyenne : il remplace des combinaisons très jouées par d'autres, délaissées, partagées entre moins de gagnants si elles sortent.`
-    : `Les combinaisons les plus probables parmi celles qui rapporteraient au moins ce montant au ${n}/${n} (estimation prudente, avec les hypothèses de « Gains estimés »).`;
+    ? `Parmi les jeux qui perdent au plus ${S.helper.loss}${NB}% de chances de rang 1, celui dont le rang 1 rapporterait le plus en moyenne : il remplace des combinaisons très jouées par d'autres, délaissées, partagées entre moins de gagnants si elles sortent.`
+    : `Les combinaisons les plus probables parmi celles qui rapporteraient au moins ${money(S.helper.minGain)} au ${n}/${n} (estimation prudente, avec les hypothèses de « Gains estimés »).`;
+  renderRecap();
+}
+// Rappel des réglages communs, en haut de « Réduire la mise » et dans le titre du panneau des réglages.
+const GOAL_LABEL = { rang1: "viser le rang 1", "un-rang": "au moins un rang", gain: "viser le gain", "min-gain": "gain minimal" };
+function settingsText() {
+  const g = S.helper.goal, n = S.matches.length;
+  const goal = GOAL_LABEL[g] + (g === "gain" ? ` (${S.helper.loss}${NB}% de chances perdues au plus)` : g === "min-gain" ? ` (${money(S.helper.minGain)} au ${n}/${n})` : "");
+  const f = filtersText(activeFilters());
+  return { goal, filters: f };
+}
+function renderRecap() {
+  const t = settingsText();
+  const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+  $("#rg-state").textContent = `${cap(t.goal)} · ${t.filters ? t.filters : "sans filtre"}`;
+  $("#r-recap").innerHTML = `Vos réglages : <b>${esc(t.goal)}</b>${t.filters ? ` ; ${esc(t.filters)}` : " ; sans filtre sur le nombre de 1, N, 2"}. <a href="#reglages" data-goto="reglages">Modifier</a>`;
 }
 
 let libReady = false;
@@ -2520,6 +2600,8 @@ const LOCK_TEXT = {
 };
 function renderLock() {
   const lock = playLock();
+  if (!!lock !== lockSeen) { lockSeen = !!lock; $("#reglages").open = !lock; }
+  $("#helper").hidden = !!lock;
   $("#h-lock").hidden = $("#r-lock").hidden = !lock;
   $("#h-body").hidden = !!lock;
   if (lock) { $("#h-lock").textContent = LOCK_TEXT[lock].aide; $("#r-lock").textContent = LOCK_TEXT[lock].reduire; }
@@ -2553,15 +2635,15 @@ function buildNow() {
 }
 
 function buildOptimizedNow(c) {
-  const goal = S.reduce.goal, n = S.matches.length;
+  const goal = optGoal(), n = S.matches.length;
   if (goal !== "rang1" && !S.matches.some((m) => m.crowd)) { $("#build-err").textContent = `${goal === "gain" ? "Viser le gain" : "Le gain minimal"} demande la répartition des mises des joueurs, publiée par la FDJ : chargez une grille FDJ du moment.`; return; }
   const budget = Math.max(1, Math.min(2000, Math.round(S.reduce.budget) || 1));
-  const target = Math.max(1000, Math.round(+S.reduce.minGain) || 50000);
+  const target = Math.max(1000, Math.round(+S.helper.minGain) || 50000);
   setBuildButton(true);
   setTimeout(() => {
     try {
       const matches = S.matches.map((m) => ({ probs: probsOf(m), choices: m.choices.slice() }));
-      const r = PF.buildOptimized(c.F, matches, S.matches.map((m) => m.crowd), { objective: goal, budget, maxLoss: S.reduce.loss / 100, target, filters: activeFilters(), ...gainAssumptions() });
+      const r = PF.buildOptimized(c.F, matches, S.matches.map((m) => m.crowd), { objective: goal, budget, maxLoss: S.helper.loss / 100, target, filters: activeFilters(), ...gainAssumptions() });
       if (r.impossible && r.noneLeft) $("#build-err").textContent = "Aucune combinaison de vos choix ne passe ces filtres : élargissez-les.";
       else if (r.impossible) $("#build-err").innerHTML = `Aucune combinaison de vos choix${activeFilters() ? " qui passe vos filtres" : ""} n'atteint ${money(target)} au ${n}/${n} avec ces hypothèses : au mieux environ <b>${money(r.maxGain)}</b>. Visez un montant plus bas, ou cochez des issues moins jouées.`;
       else {
@@ -2647,13 +2729,67 @@ function qualityText(sys) {
   if (r) q = k <= r[0] ? " C'est le minimum possible (prouvé)." : k <= r[1] ? ` Le meilleur système publié en compte autant ; le minimum prouvé est ${r[0]}.` : ` Le meilleur système publié en compte ${r[1]} (minimum prouvé : ${r[0]}).`;
   return `Construction : ${esc(sys.method)}.${q}`;
 }
-function blocks(sys, per = 10) {
-  const vset = new Set(sys.variable), G = sys.grids.length, out = [];
+// Bilan de chaque grille d'un système avec les résultats connus : bons, erreurs, matchs à jouer, rang encore possible
+// (ou obtenu quand tout est joué). Un match annulé compte juste pour toutes les grilles.
+const resKnown = (v) => v === 0 || v === 1 || v === 2 || v === -1;
+function gridChecks(sys, results) {
+  const F = sys.formula, n = S.matches.length, maxErr = Math.max(...F.errors.filter((e) => e < n));
+  return sys.grids.map((g, k) => {
+    let good = 0, bad = 0, left = 0;
+    g.forEach((x, i) => { const v = results[i]; if (!resKnown(v)) left++; else if (v === -1 || v === x) good++; else bad++; });
+    const rank = bad <= maxErr ? F.errors.indexOf(bad) + 1 : null;
+    return { k, good, bad, left, rank, final: left === 0 };
+  });
+}
+// Grilles d'un système en tableaux (matchs en lignes, grilles en colonnes). Avec des résultats : colonne « Rés. »,
+// cases justes en vert, fausses en rouge barrées, et sous chaque grille ses erreurs et son rang possible ou obtenu.
+function blocks(sys, per = 10, marks = false) {
+  const vset = new Set(sys.variable), G = sys.grids.length, out = [], n = S.matches.length;
+  const R = S.results, anyRes = marks && R.some(resKnown);
+  const chk = anyRes ? gridChecks(sys, R) : null;
+  const bestBad = chk ? Math.min(...chk.map((c) => c.bad)) : null;
   for (let s = 0; s < G; s += per) {
     const cols = []; for (let c = s; c < Math.min(G, s + per); c++) cols.push(c);
-    out.push(`<div class="blk"><table><thead><tr><th>Match</th>${cols.map((c) => `<th>${c + 1}</th>`).join("")}</tr></thead><tbody>${S.matches.map((m, i) => `<tr><td class="m">${i + 1}</td>${cols.map((c) => `<td class="${vset.has(i) ? "v" : "base"}">${SYM[sys.grids[c][i]]}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`);
+    const cell = (c, i) => {
+      const x = sys.grids[c][i], v = R[i];
+      const cls = [vset.has(i) ? "v" : "base"];
+      if (anyRes && resKnown(v)) cls.push(v === -1 || v === x ? "hit" : "miss");
+      return `<td class="${cls.join(" ")}">${SYM[x]}</td>`;
+    };
+    const resCell = (i) => (anyRes ? `<td class="rescol">${R[i] === -1 ? "×" : resKnown(R[i]) ? SYM[R[i]] : "·"}</td>` : "");
+    const foot = anyRes ? `<tfoot><tr><td class="m">Err.</td><td class="rescol"></td>${cols.map((c) => `<td class="${chk[c].bad === 0 ? "ok0" : chk[c].rank ? "" : "ko"}">${chk[c].bad}</td>`).join("")}</tr><tr><td class="m">Rang</td><td class="rescol"></td>${cols.map((c) => `<td class="${chk[c].rank ? (chk[c].final ? "ok0" : "") : "ko"}">${chk[c].rank ? (chk[c].final ? "" : "≤") + chk[c].rank : "—"}</td>`).join("")}</tr></tfoot>` : "";
+    out.push(`<div class="blk"><table><thead><tr><th>Match</th>${anyRes ? '<th class="rescol">Rés.</th>' : ""}${cols.map((c) => `<th${chk && chk[c].bad === bestBad && chk[c].rank ? ' class="best"' : ""}>${c + 1}</th>`).join("")}</tr></thead><tbody>${S.matches.map((m, i) => `<tr><td class="m">${i + 1}</td>${resCell(i)}${cols.map((c) => cell(c, i)).join("")}</tr>`).join("")}</tbody>${foot}</table></div>`);
   }
   return `<div class="grids">${out.join("")}</div>`;
+}
+const RES_LEGEND = `<p class="legend-res"><span><i style="background:color-mix(in srgb,var(--good) 30%,transparent)"></i>pronostic juste</span><span><i style="background:color-mix(in srgb,var(--accent) 25%,transparent)"></i>pronostic faux</span><span>Err. : erreurs · Rang : « ≤2 » = rang 2 encore possible</span></p>`;
+// Les grilles du système affichées dans « Système joué », remises à jour à chaque résultat.
+function renderSysGrids() {
+  const box = $("#sys-grids");
+  if (!box || !S.system) return;
+  const marks = systemFollowed() && S.results.some(resKnown);
+  box.innerHTML = (marks ? RES_LEGEND : "") + blocks(S.system, 10, marks);
+}
+// « Le direct » d'un système : une carte par grille (bons, erreurs, rang possible), la meilleure en tête de lecture.
+function renderResGrids() {
+  const box = $("#res-grids");
+  if (!systemFollowed() || !S.results.some(resKnown)) { box.innerHTML = ""; return; }
+  const sys = S.system, n = S.matches.length, chk = gridChecks(sys, S.results);
+  const bestBad = Math.min(...chk.map((c) => c.bad)), alive = chk.filter((c) => c.rank).length;
+  const best = chk.filter((c) => c.bad === bestBad);
+  const done = chk[0].left === 0;
+  const bestTxt = best.length === 1 ? `grille ${best[0].k + 1}` : best.length <= 4 ? `grilles ${best.map((c) => c.k + 1).join(", ")}` : `${best.length} grilles`;
+  const sum = done
+    ? (best[0].rank ? `Meilleure : <b>${bestTxt}</b>, ${n - bestBad}/${n}, <b>rang ${best[0].rank}</b>. ${plural(alive, "grille gagnante", "grilles gagnantes")} sur ${sys.grids.length}.` : `Aucune grille n'atteint un rang : la meilleure (${bestTxt}) fait ${n - bestBad}/${n}.`)
+    : `Meilleure pour l'instant : <b>${bestTxt}</b>, ${plural(bestBad, "erreur", "erreurs")}. <b>${alive}</b> grille${alive > 1 ? "s" : ""} sur ${sys.grids.length} encore en course pour un rang.`;
+  const items = chk.map((c) => {
+    const st = c.final ? (c.rank ? `<span class="s good">Rang ${c.rank}</span>` : `<span class="s">Pas de rang</span>`)
+      : c.rank === 1 ? `<span class="s good">Sans faute : rang 1 possible</span>` : c.rank ? `<span class="s">Rang ${c.rank} encore possible</span>` : `<span class="s">Plus de rang possible</span>`;
+    const cls = ["rg-item", c.bad === bestBad && c.rank ? "best" : "", c.final && c.rank ? "win" : "", !c.rank ? "out" : ""].filter(Boolean).join(" ");
+    return `<div class="${cls}"><div class="h"><span class="n">Grille ${c.k + 1}</span><span class="sc">${c.good}<span class="s">/${n - c.left}</span></span></div><div class="s">${plural(c.bad, "erreur", "erreurs")}${c.left ? ` · ${c.left} à jouer` : ""}</div>${st}</div>`;
+  }).join("");
+  box.innerHTML = `<h3 style="margin-top:14px">Vos ${sys.grids.length} grilles, une par une</h3><p class="rg-sum">${sum}</p><div class="rg-list">${items}</div>
+    <details class="tbl"><summary>Voir les grilles case par case</summary>${RES_LEGEND}${blocks(sys, 10, true)}</details>`;
 }
 const by5 = (arr) => arr.reduce((t, x, i) => t + (i === 0 ? "" : i % 5 === 0 ? "  |  " : " ") + x, "");
 const gridsText = (sys) => sys.grids.map((g, k) => `Grille ${String(k + 1).padStart(3, " ")} : ${by5(g.map((x) => SYM[x]))}`).join("\n");
@@ -2701,7 +2837,7 @@ function renderSystem() {
     <p class="small mute">Probabilité d'avoir au moins une grille à ce rang ou mieux${sys.stats.exact ? "" : " (estimée par simulation)"}. « Grille complète » : votre grille multiple jouée en entier ; « Favoris » : une seule grille avec l'issue la plus probable de chaque match. ${qualityText(sys)}</p>
     <h3 style="margin-top:18px">Les grilles à jouer</h3>
     <p class="small mute">En gras : matchs en double ou en triple ; en gris : vos bases.</p>
-    ${blocks(sys)}
+    <div id="sys-grids"></div>
     <div class="actions">
       <button class="btn primary" type="button" id="b-recopy-sys">Recopier une à une</button>
       <button class="btn" type="button" id="b-copy">Copier les grilles</button>
@@ -2710,6 +2846,7 @@ function renderSystem() {
       <button class="btn primary" type="button" id="b-save2">Enregistrer dans Mes grilles</button>
     </div>
     <p class="small" id="copy-msg" aria-live="polite"></p>`;
+  renderSysGrids();
 }
 
 function printable(sys) {
@@ -2725,7 +2862,10 @@ async function saveFile(name, data) {
 }
 
 // ---------------------------------------------------------------- résultats
+let resEditAuto = null;
 function renderResults() {
+  const auto = !!currentOfficial();
+  if (auto !== resEditAuto) { resEditAuto = auto; $("#res-edit").open = !auto; }
   const box = $("#res-rows");
   box.innerHTML = S.matches.map((m, i) => { const sc = resScore(i); return `<div class="res-row"><div class="no">${i + 1}</div><div><div class="lab">${esc(m.label || "Match " + (i + 1))}<span class="res-sc mute">${sc ? " · " + esc(sc) : ""}</span></div><div class="seg" role="group" aria-label="Résultat du match ${i + 1}">${[0, 1, 2, -1].map((k) => `<button type="button" data-r="${i}" data-v="${k}" aria-pressed="${S.results[i] === k}">${k === -1 ? "×" : SYM[k]}</button>`).join("")}</div></div></div>`; }).join("");
   renderAutoNote();
@@ -2744,6 +2884,7 @@ function renderAutoNote() {
     : closed ? "Résultats automatiques : aucun relevé pour l'instant, ils arriveront après les premiers matchs (environ toutes les heures)." : "Résultats automatiques : activés pour cette grille, après la clôture.";
 }
 function renderVerdict() {
+  renderResGrids(); renderSysGrids(); renderSavedStatus();
   const live = $("#live"), out = $("#res-out"), bar = $("#live-bar"), F = PF.FORMULAS[S.formula], n = S.matches.length;
   const known = S.results.filter((r) => r !== null).length;
   let play, label;
@@ -2814,15 +2955,44 @@ async function saveCurrent() {
   else say("Enregistrement impossible dans ce navigateur.");
 }
 function noteStore(t) { $("#store-note").textContent = t; }
+// Où en est une grille enregistrée : ses résultats (et ceux relevés depuis pour sa grille FDJ), puis, pour un système,
+// la meilleure de ses grilles ; pour une grille simple ou multiple, ses erreurs.
+function savedStatus(x) {
+  const F = PF.FORMULAS[x.formule] || PF.FORMULAS.LF7, n = Array.isArray(x.matchs) ? x.matchs.length : 0;
+  if (!n) return "";
+  const res = Array.from({ length: n }, (_, i) => (x.resultats && resKnown(x.resultats[i]) ? x.resultats[i] : null));
+  const g = typeof x.officiel === "string" ? S.official.find((o) => o.id === x.officiel && Array.isArray(o.matchs) && o.matchs.length === n) : null;
+  if (g) officialResults(g).forEach((v, i) => { if (v !== null) res[i] = v; });
+  const known = res.filter(resKnown).length;
+  if (!known) return "";
+  const maxErr = Math.max(...F.errors.filter((e) => e < n));
+  const errsOf = (pick) => res.reduce((t, v, i) => t + (resKnown(v) && v !== -1 && !pick(i, v) ? 1 : 0), 0);
+  let bad, label, extra = "";
+  if (x.systeme && typeof x.systeme.grilles === "string") {
+    const grids = x.systeme.grilles.split(";").map((t) => [...t].map((ch) => SYM.indexOf(ch)));
+    const errs = grids.map((gr) => errsOf((i, v) => gr[i] === v));
+    bad = Math.min(...errs);
+    const alive = errs.filter((e) => e <= maxErr).length;
+    label = `meilleure grille ${known - bad}/${known} justes`;
+    extra = known < n ? ` · ${alive} sur ${grids.length} en course` : alive ? ` · ${plural(alive, "grille gagnante", "grilles gagnantes")}` : "";
+  } else {
+    bad = errsOf((i, v) => Array.isArray(x.matchs[i].k) && x.matchs[i].k.includes(v));
+    label = `${known - bad}/${known} justes`;
+  }
+  const rank = bad <= maxErr ? F.errors.indexOf(bad) + 1 : null;
+  const st = known === n ? (rank ? `<b class="good">rang ${rank}</b>` : `<b class="bad">pas de rang</b>`) : rank ? `<b class="${rank === 1 ? "good" : ""}">rang ${rank} encore possible</b>` : `<b class="bad">plus de rang possible</b>`;
+  return `Résultats ${known}/${n} : ${label}, ${st}${extra}`;
+}
 function renderSaved() {
   const items = Saved.items;
   $("#saved").innerHTML = items.length ? items.map((x) => {
     const F = PF.FORMULAS[x.formule] || PF.FORMULAS.LF7, sysN = x.systeme ? x.systeme.grilles.split(";").length : null;
-    const done = x.resultats && x.resultats.every((r) => r !== null && r !== undefined);
-    return `<div class="it"><div><div class="t">${esc(x.nom)}${done ? '<span class="badge">résultats saisis</span>' : ""}</div><div class="d">${esc(F.name)} · ${esc(x.cree)} · ${sysN ? `${plural(sysN, "grille", "grilles")}, ${eur(sysN)}` : "grille sans système"}</div></div>
-      <div class="acts"><button class="btn" type="button" data-open="${esc(x.id)}">Ouvrir</button><button class="btn" type="button" data-del="${esc(x.id)}">Supprimer</button></div></div>`;
+    const cur = S.savedId === x.id, st = savedStatus(x);
+    return `<div class="it${cur ? " cur" : ""}"><div><div class="t">${esc(x.nom)}${cur ? '<span class="badge">ouverte</span>' : ""}</div><div class="d">${esc(F.name)} · ${esc(x.cree)} · ${sysN ? `système de ${plural(sysN, "grille", "grilles")}, ${eur(sysN)}` : "grille sans système"}</div>${st ? `<div class="st">${st}</div>` : ""}</div>
+      <div class="acts"><button class="btn${cur ? "" : " primary"}" type="button" data-open="${esc(x.id)}">${cur ? "Rouvrir" : "Ouvrir"}</button><button class="btn" type="button" data-del="${esc(x.id)}">Supprimer</button></div></div>`;
   }).join("") : `<p class="empty">Aucune grille enregistrée pour l'instant.</p>`;
 }
+const renderSavedStatus = () => { if (Saved.items.length) renderSaved(); };
 function openItem(id) {
   const x = Saved.items.find((y) => y.id === id); if (!x) return;
   S.formula = PF.FORMULAS[x.formule] ? x.formule : "LF7"; S.name = x.nom || ""; S.example = false;
@@ -2838,10 +3008,10 @@ function openItem(id) {
   if (!S.officialId) S.officialId = (findOfficialFor() || {}).id || null;
   applyOfficialResults(false);
   restoreSystem(x.systeme);
-  S.savedId = x.id;
-  renderAll();
+  S.savedId = x.id; S.showOdds = null;
+  renderAll(); renderOfficial(); renderSaved();
   if (!S.system) $("#sys-body").innerHTML = `<p class="empty">Grille enregistrée sans système réduit.</p>`;
-  $("#bulletin").scrollIntoView();
+  (S.results.some(resKnown) ? $("#resultats") : $("#bulletin")).scrollIntoView();
 }
 async function deleteItem(id, btn) {
   if (btn.dataset.sure !== "1") { btn.dataset.sure = "1"; btn.textContent = "Confirmer"; return; }
@@ -2896,55 +3066,33 @@ function renderHelper() {
   if (![10, 25].includes(S.helper.loss)) S.helper.loss = 25;
   const g = S.helper.goal, known = S.matches.filter((m) => m.crowd).length;
   $("#h-hint").textContent = g === "rang1" ? `Rang 1 : les ${n} pronostics justes.`
-    : g === "un-rang" ? `Au moins un rang : ${n - e} bons sur ${n} ou mieux, le dernier rang payé.`
-    : known ? `Gain : parmi les grilles qui perdent au plus ${S.helper.loss}${NB}% de chances de rang 1, celle dont le rang 1 rapporterait le plus en moyenne. Une issue délaissée par les joueurs est partagée entre moins de gagnants ; elle n'est retenue que si le gain grimpe nettement plus que les chances ne baissent.`
+    : g === "un-rang" ? `Au moins un rang : ${n - e} bons sur ${n} ou mieux, le dernier rang payé. Pour le système, la méthode Garantie s'y prête le mieux.`
+    : known ? `Gain : parmi les jeux qui perdent au plus ${S.helper.loss}${NB}% de chances de rang 1, celui dont le rang 1 rapporterait le plus en moyenne. Une issue délaissée par les joueurs est partagée entre moins de gagnants ; elle n'est retenue que si le gain grimpe nettement plus que les chances ne baissent.`
     : `Gain : il faut la répartition des mises des joueurs, publiée par la FDJ. Chargez une grille FDJ du moment.`;
   $("#h-loss-row").hidden = g !== "gain";
   $("#h-min-row").hidden = g !== "min-gain";
-  $("#h-min").value = S.helper.minGain;
+  if (document.activeElement !== $("#h-min")) $("#h-min").value = S.helper.minGain;
   $("#h-min-rank").textContent = `${n}/${n}`;
   if (g === "min-gain") $("#h-hint").textContent = known
-    ? `Gain minimal : la meilleure chance de rang 1 pour votre mise, parmi les grilles dont chaque combinaison gagnante rapporterait au moins ce montant au ${n}/${n} (estimation, avec les hypothèses de « Gains estimés »).`
+    ? `Gain minimal : la meilleure chance de rang 1, parmi les jeux dont chaque combinaison gagnante rapporterait au moins ce montant au ${n}/${n} (estimation, avec les hypothèses de « Gains estimés »).`
     : `Gain minimal : il faut la répartition des mises des joueurs, publiée par la FDJ. Chargez une grille FDJ du moment.`;
-  renderPerso();
   renderGaps();
   document.querySelectorAll("#h-loss button").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.loss === S.helper.loss));
-  $("#h-budget").value = S.helper.budget;
+  if (document.activeElement !== $("#h-budget")) $("#h-budget").value = S.helper.budget;
   document.querySelectorAll("#h-goal button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.goal === S.helper.goal));
 }
-// ---------------------------------------------------------------- aide : réglages (nombre de 1, de N, de 2)
-const PERSO_MODES = { libre: "libre", exact: "exactement", min: "au moins", max: "au plus" };
-function persoCounts() {
-  const n = S.matches.length;
-  if (!Array.isArray(S.helper.counts) || S.helper.counts.length !== 3) S.helper.counts = [0, 1, 2].map(() => ({ m: "libre", v: null }));
-  S.helper.counts = S.helper.counts.map((c) => ({ m: PERSO_MODES[c && c.m] ? c.m : "libre", v: c && Number.isFinite(c.v) ? Math.max(0, Math.min(n, Math.round(c.v))) : null }));
-  return S.helper.counts;
-}
-// Bornes [min, max] du nombre de matchs où chaque issue est cochée, ou null si tout est libre.
+// ---------------------------------------------------------------- réglages communs : nombre de 1, de N, de 2
+// Une seule série de fourchettes (S.reduce.filters). Grille conseillée : nombre de matchs où l'issue est cochée (une case
+// d'un double ou d'un triple compte). Système : chaque grille jouée. Les deux lectures vont dans le même sens : une grille
+// conseillée qui coche au plus 2 N ne donne que des grilles d'au plus 2 N ; au moins 3 N cochés laisse des grilles à 3 N.
 function persoBounds() {
-  const n = S.matches.length, cs = persoCounts();
-  if (cs.every((c) => c.m === "libre" || c.v == null)) return null;
-  return cs.map((c) => (c.m === "libre" || c.v == null ? [0, n] : c.m === "exact" ? [c.v, c.v] : c.m === "min" ? [c.v, n] : [0, c.v]));
+  const f = activeFilters(), n = S.matches.length;
+  if (!f || f.counts.every((x) => x[0] == null && x[1] == null)) return null;
+  return f.counts.map((x) => [x[0] == null ? 0 : x[0], x[1] == null ? n : x[1]]);
 }
 function persoText() {
-  return persoCounts().map((c, k) => (c.m === "libre" || c.v == null ? "" : `${SYM[k]} ${PERSO_MODES[c.m]} ${c.v}`)).filter(Boolean).join(", ");
-}
-function expectedCounts() {
-  const probs = S.matches.map(probsOf);
-  return [0, 1, 2].map((k) => probs.reduce((t, p) => t + p[k], 0));
-}
-function renderPerso() {
-  const cs = persoCounts(), n = S.matches.length, ex = expectedCounts();
-  cs.forEach((c, k) => {
-    const sel = $("#h-m" + k), inp = $("#h-v" + k);
-    sel.value = c.m;
-    inp.max = n; inp.classList.toggle("off", c.m === "libre"); inp.disabled = c.m === "libre";
-    if (document.activeElement !== inp) inp.value = c.v == null ? "" : c.v;
-  });
-  const t = persoText();
-  $("#h-perso-state").textContent = t ? "Réglé : " + t : "Libre : rien ne change";
-  $("#h-perso-state").classList.toggle("on", !!t);
-  $("#h-perso-hint").textContent = `Nombre de matchs où l'issue est cochée : une case compte aussi dans un double ou un triple (un double 1N compte pour le 1 et pour le N). Une grille simple coche ${n} cases ; chaque double en ajoute une, chaque triple deux. En moyenne sur ce bulletin, il sort ${dec1(ex[0])} victoires à domicile, ${dec1(ex[1])} nuls et ${dec1(ex[2])} victoires à l'extérieur. La page indique ce que vos réglages coûtent en chances.`;
+  const f = activeFilters();
+  return f ? filtersText({ counts: f.counts, surprises: [null, null] }) : "";
 }
 
 function proposeGrid() {
@@ -3033,8 +3181,8 @@ function closingText(iso) {
   return d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + " à " + d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }).replace(":", " h ");
 }
 function renderOfficial() {
-  const box = $("#official"), list = S.official;
-  box.hidden = !list.length;
+  const list = S.official;
+  $("#grilles-fdj").hidden = !list.length;
   if (!list.length) return;
   const now = Date.now();
   $("#official-list").innerHTML = list.map((g) => {
@@ -3042,8 +3190,11 @@ function renderOfficial() {
     const F = PF.FORMULAS[g.formule];
     const n = Array.isArray(g.matchs) ? g.matchs.length : 0;
     const got = officialResults(g).filter((r) => r !== null).length;
-    return `<div class="og"><div><div class="t">${esc(g.titre || (F ? F.name : "Grille"))}</div><div class="d">${closed ? `Clôturée : plus de mise à la FDJ, mais vous pouvez la suivre en direct${got ? ` · ${got}/${n} résultats` : ""}` : "Clôture " + esc(closingText(g.cloture))} · ${n} matchs${g.releve ? " · cotes relevées le " + esc(new Date(g.releve).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })) : ""}</div></div>
-      <button class="btn" type="button" data-official="${esc(g.id)}">${closed ? "Suivre" : "Charger"}</button></div>`;
+    const cur = S.officialId === g.id && currentOfficial() === g;
+    const tag = cur ? `<span class="tag cur">en cours</span>` : closed ? `<span class="tag">clôturée</span>` : `<span class="tag open">ouverte</span>`;
+    const when = closed ? `Suivi en direct${got ? ` · ${got}/${n} résultats` : " · résultats à venir"}` : "Clôture " + esc(closingText(g.cloture));
+    return `<div class="og${cur ? " cur" : ""}"><div><div class="t">${esc(g.titre || (F ? F.name : "Grille"))}${tag}</div><div class="d">${when} · ${n} matchs${g.pactole > 0 ? ` · pactole ${money(g.pactole)}` : ""}</div></div>
+      <button class="btn${cur ? "" : closed ? "" : " primary"}" type="button" data-official="${esc(g.id)}">${cur ? "Recharger" : closed ? "Suivre" : "Jouer"}</button></div>`;
   }).join("");
 }
 function loadOfficial(id) {
@@ -3068,8 +3219,9 @@ function loadOfficial(id) {
   const missing = S.matches.filter((m) => !hasOdds(m)).length;
   const closed = new Date(g.cloture).getTime() < Date.now();
   S.source = `${String(g.source_cotes || "Cotes relevées sur le web")}${g.releve ? ", le " + new Date(g.releve).toLocaleString("fr-FR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : ""}. ${missing ? plural(missing, "match sans cote complète", "matchs sans cote complète") + " : saisissez-la si vous l'avez. " : ""}${closed ? `Grille clôturée : la FDJ ne prend plus de mise. ${kept && kept.choices.some((c) => c.length) ? "Vos cases cochées sont gardées" : "Cochez le jeu que vous avez joué"} : les résultats s'affichent sous chaque match à mesure qu'ils sont relevés (environ toutes les heures), et « Le direct », plus bas, suit vos chances et votre gain possible.` : "Cochez maintenant vos pronostics."}`;
-  fitMatches(); applyOfficialResults(false); renderAll(); saveDraft();
-  (closed ? $("#source-note") : $("#bulletin")).scrollIntoView();
+  S.showOdds = null;
+  fitMatches(); applyOfficialResults(false); renderAll(); renderOfficial(); saveDraft();
+  (closed && S.results.some(resKnown) ? $("#resultats") : $("#bulletin")).scrollIntoView();
 }
 // Grille FDJ du moment qui correspond au bulletin en cours : même lien officiel, ou même formule et mêmes matchs dans
 // le même ordre. Sert aux bulletins chargés avant l'arrivée des résultats automatiques, et aux grilles enregistrées.
@@ -3097,7 +3249,8 @@ function mergeOfficial() {
   renderOfficial();
   if (!S.officialId) { const g = findOfficialFor(); if (g) { S.officialId = g.id; saveDraft(); } }
   applyOfficialResults(true);
-  renderLock();
+  renderLock(); renderBulSub(); renderOddsToggle();
+  renderSaved();
 }
 // Résultats officiels d'une grille : 0 = 1, 1 = N, 2 = 2, -1 = annulé, null = pas encore connu.
 const RES_CODE = { "1": 0, "N": 1, "2": 2, "A": -1 };
@@ -3156,22 +3309,40 @@ function renderFdjLink() {
   a.hidden = !S.fdj;
   if (S.fdj) a.href = S.fdj;
 }
+// Sous-titre du bulletin : grille FDJ suivie, ou grille libre.
+function renderBulSub() {
+  const g = currentOfficial(), F = PF.FORMULAS[S.formula];
+  const closed = g && new Date(g.cloture).getTime() <= Date.now();
+  $("#bul-sub").textContent = g ? `${g.titre || F.name} · ${closed ? "clôturée, suivie en direct" : "clôture " + closingText(g.cloture)}` : S.example ? `${F.name} · exemple` : `${F.name} · grille libre : saisissez équipes et cotes`;
+  $("#formulas").hidden = !!g;
+}
+// Cotes : masquées quand une grille FDJ les a toutes remplies (les chances restent sur chaque case), affichées sinon.
+function oddsShown() { return S.showOdds != null ? S.showOdds : !(currentOfficial() && S.matches.every(hasOdds)); }
+function renderOddsToggle() {
+  const on = oddsShown();
+  $("#matches").classList.toggle("no-odds", !on);
+  $("#b-odds").textContent = on ? "Masquer les cotes" : "Afficher les cotes";
+  $("#b-odds").setAttribute("aria-pressed", on);
+}
+let lockSeen = null;
 function renderAll() {
-  renderFdjLink();
+  renderFdjLink(); renderBulSub(); renderOddsToggle(); renderOfficial();
   renderFormulas(); $("#nom").value = S.name; renderHelper(); renderMatches(); renderChances(); renderReduce();
   if (S.system) renderSystem(); else $("#sys-body").innerHTML = `<p class="empty">Cochez des doubles ou des triples, choisissez une méthode puis « Construire le système ». Les grilles à jouer s'afficheront ici, vérifiées une à une.</p>`;
   renderResults();
 }
 document.addEventListener("click", async (ev) => {
+  const go = ev.target.closest("[data-goto]");
+  if (go) { ev.preventDefault(); const d = $("#" + go.dataset.goto); if (d) { d.open = true; d.scrollIntoView({ block: "start" }); } return; }
+  const more = document.querySelector(".tools .more[open]");
+  if (more && !ev.target.closest(".tools .more summary")) more.open = false;
   const t = ev.target.closest("button"); if (!t) return;
   if (t.dataset.f) { if (t.dataset.f !== S.formula) { S.fdj = null; S.officialId = null; } S.formula = t.dataset.f; fitMatches(); S.system = null; renderAll(); saveDraft(); return; }
   if (t.classList.contains("box")) { const m = S.matches[+t.dataset.i], k = +t.dataset.k; m.choices = m.choices.includes(k) ? m.choices.filter((x) => x !== k) : m.choices.concat(k).sort(); changed(false); return; }
   if (t.dataset.g) { S.reduce.g = +t.dataset.g; renderReduce(); saveDraft(); return; }
   if (t.dataset.p) { S.reduce.part = t.dataset.p; renderReduce(); saveDraft(); return; }
   if (t.dataset.rk) { S.reduce.kind = t.dataset.rk; renderReduce(); saveDraft(); return; }
-  if (t.dataset.og) { S.reduce.goal = t.dataset.og; renderReduce(); saveDraft(); return; }
   if (t.dataset.fiche != null) { openFiche(+t.dataset.fiche); return; }
-  if (t.dataset.ol) { S.reduce.loss = +t.dataset.ol; renderReduce(); saveDraft(); return; }
   if (t.dataset.r !== undefined) {
     const i = +t.dataset.r, v = +t.dataset.v; S.results[i] = S.results[i] === v ? null : v;
     t.parentElement.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", S.results[i] === +b.dataset.v));
@@ -3180,13 +3351,14 @@ document.addEventListener("click", async (ev) => {
   }
   if (t.dataset.open) { openItem(t.dataset.open); return; }
   if (t.dataset.official) { loadOfficial(t.dataset.official); return; }
-  if (t.dataset.goal) { S.helper.goal = t.dataset.goal; renderHelper(); saveDraft(); return; }
-  if (t.dataset.loss) { S.helper.loss = +t.dataset.loss; renderHelper(); saveDraft(); return; }
+  if (t.dataset.goal) { S.helper.goal = t.dataset.goal; renderHelper(); renderReduce(); saveDraft(); return; }
+  if (t.dataset.loss) { S.helper.loss = +t.dataset.loss; renderHelper(); renderReduce(); saveDraft(); return; }
   if (t.dataset.del) { deleteItem(t.dataset.del, t); return; }
   switch (t.id) {
-    case "b-new": S.fdj = null; S.officialId = null; S.pactole = null; S.gains = { pactole: null, stakes: null }; S.matches = []; S.results = []; S.name = ""; S.example = false; S.system = null; S.savedId = null; S.source = ""; S.undo = null; $("#b-undo").hidden = true; $("#h-out").textContent = ""; fitMatches(); renderAll(); saveDraft(); break;
-    case "b-example": { S.fdj = null; S.officialId = null; S.pactole = null; S.gains = { pactole: null, stakes: null }; const e = JSON.parse(JSON.stringify(EXAMPLE)); S.formula = e.formula; S.name = e.name; S.matches = e.matches.map((m) => ({ ...m, crowd: null, kick: "", src: "" })); S.results = []; S.example = true; S.system = null; S.savedId = null; S.source = ""; fitMatches(); renderAll(); saveDraft(); break; }
-    case "b-clear-odds": S.matches.forEach((m) => (m.odds = ["", "", ""])); changed(true); break;
+    case "b-new": S.showOdds = null; S.fdj = null; S.officialId = null; S.pactole = null; S.gains = { pactole: null, stakes: null }; S.matches = []; S.results = []; S.name = ""; S.example = false; S.system = null; S.savedId = null; S.source = ""; S.undo = null; $("#b-undo").hidden = true; $("#h-out").textContent = ""; fitMatches(); renderAll(); saveDraft(); break;
+    case "b-example": { S.showOdds = null; S.fdj = null; S.officialId = null; S.pactole = null; S.gains = { pactole: null, stakes: null }; const e = JSON.parse(JSON.stringify(EXAMPLE)); S.formula = e.formula; S.name = e.name; S.matches = e.matches.map((m) => ({ ...m, crowd: null, kick: "", src: "" })); S.results = []; S.example = true; S.system = null; S.savedId = null; S.source = ""; fitMatches(); renderAll(); saveDraft(); break; }
+    case "b-clear-odds": S.matches.forEach((m) => (m.odds = ["", "", ""])); S.showOdds = true; changed(true); renderOddsToggle(); break;
+    case "b-odds": S.showOdds = !oddsShown(); renderOddsToggle(); break;
     case "b-clear-res": S.results = S.results.map(() => null); renderResults(); saveDraft(); break;
     case "build": buildNow(); break;
     case "b-help": proposeGrid(); break;
@@ -3227,19 +3399,13 @@ document.addEventListener("input", (ev) => {
     const v = Math.round(+t.value);
     row[j] = t.value.trim() === "" || !Number.isFinite(v) ? null : Math.max(0, Math.min(S.matches.length, v));
     const st = filtersText(activeFilters());
-    $("#r-filt-state").textContent = st ? "Réglé : " + st : "Aucun filtre";
+    $("#r-filt-state").textContent = st ? "Réglé : " + st : "Libre : aucune fourchette";
     $("#r-filt-state").classList.toggle("on", !!st);
+    renderRecap();
     clearTimeout(filtTimer); filtTimer = setTimeout(countFiltered, 300);
     saveDraft();
   }
-  else if (/^h-[mv][012]$/.test(t.id)) {
-    const k = +t.id.slice(-1), c = persoCounts()[k];
-    if (t.id[2] === "m") { c.m = PERSO_MODES[t.value] ? t.value : "libre"; if (c.m !== "libre" && c.v == null) c.v = Math.round(expectedCounts()[k]); renderPerso(); }
-    else { const v = Math.round(+t.value); if (t.value.trim() !== "" && Number.isFinite(v)) { c.v = Math.max(0, Math.min(S.matches.length, v)); const st = persoText(); $("#h-perso-state").textContent = st ? "Réglé : " + st : "Libre : rien ne change"; $("#h-perso-state").classList.toggle("on", !!st); } }
-    saveDraft();
-  }
-  else if (t.id === "omin") { const v = Math.round(+t.value); if (v >= 1000) { S.reduce.minGain = Math.min(1e9, v); saveDraft(); } }
-  else if (t.id === "h-min") { const v = Math.round(+t.value); if (v >= 1000) { S.helper.minGain = Math.min(1e9, v); saveDraft(); } }
+  else if (t.id === "h-min") { const v = Math.round(+t.value); if (v >= 1000) { S.helper.minGain = Math.min(1e9, v); renderRecap(); if (S.reduce.kind === "optimise") renderReduce(); saveDraft(); } }
   else if (t.id === "g-pactole" || t.id === "g-stakes") {
     const key = t.id === "g-pactole" ? "pactole" : "stakes";
     const v = t.value.trim() === "" ? null : Math.max(0, Math.round(+t.value));
