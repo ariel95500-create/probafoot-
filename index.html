@@ -318,7 +318,9 @@ textarea.copy{width:100%;min-height:140px;margin-top:10px;border:1px solid var(-
 .blk td.hit{background:color-mix(in srgb,var(--good) 20%,transparent);color:var(--good)}
 .blk td.miss{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);text-decoration:line-through}
 .blk td.rescol,.blk th.rescol{border-left:2px solid var(--line);border-right:2px solid var(--line);font-weight:700;color:var(--ink)}
-.blk tfoot td{font-weight:700;border-bottom:0}.blk tfoot td.ok0{color:var(--good)}.blk tfoot td.ko{color:var(--mute)}
+.blk tfoot td{font-weight:700;border-bottom:0}.blk tr.price td{font-weight:500;color:var(--mute);font-size:12px;white-space:nowrap}
+.blk td.mul{font-weight:700;letter-spacing:.02em}
+#sys-pack{margin:6px 0 4px}#sys-pack .seg button{font-size:14px}#sys-pack .pack-cap{margin:10px 0 0;flex-wrap:wrap}.blk tfoot td.ok0{color:var(--good)}.blk tfoot td.ko{color:var(--mute)}
 .blk th.best{background:var(--good);color:#fff;border-radius:6px 6px 0 0}
 .legend-res{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin:6px 0}.legend-res i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px}
 </style>
@@ -375,7 +377,7 @@ footer p{max-width:80ch}
 footer details.method summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 </style>
 <footer>
-  <details class="method"><summary>Méthode et hypothèses de calcul</summary><p>Probabilités : cotes du bookmaker, marge retirée par la méthode de Shin puis recalibrées comme le moteur ProbaFoot (validé sur 18 412 matchs de 2024 à 2026). Ajouter les pourcentages de victoires à domicile, de nuls et de victoires à l'extérieur des équipes n'améliore pas ces probabilités (testé sur les mêmes matchs) : les cotes en tiennent déjà compte. Sans cote, la page utilise les fréquences moyennes (44 % / 26 % / 30 %). Les matchs sont supposés indépendants. « Viser le gain » et le gain moyen du rang 1 : estimation classique des jeux de répartition, d'après la part des mises des joueurs publiée par la FDJ (parts arrondies prises par excès), en supposant leurs choix indépendants d'un match à l'autre ; cette répartition évolue jusqu'à la clôture, et seul le rang 1 est pris en compte. Les grands favoris (70 % ou plus) et 28 grands clubs ne font pas plus de contre-performances que ne l'annoncent leurs cotes (testé sur les mêmes matchs) : l'écart exploitable est dans les mises des joueurs, pas dans les résultats. Gains estimés : 70 % des mises reviennent aux gagnants, partagés entre les rangs selon le règlement (45/55 au Loto Foot 7 et 8, 40/20/20/20 au 12 et au 15), avec le pactole comme minimum garanti du rang 1 ; le nombre de gagnants à chaque rang est estimé d'après la répartition des joueurs, et les mises totales d'après les rapports officiels de grilles comparables (modifiables). Quand personne n'atteint un rang, la FDJ abaisse les seuils : ce cas n'est pas modélisé. Système optimisé : ses grilles sont des combinaisons distinctes de vos choix, et une seule peut faire le rang 1 ; sa chance de rang 1 est donc la somme de leurs probabilités, et « viser le rang 1 » prend les plus probables, ce qui est optimal. « Viser le gain » cherche le jeu au gain moyen du rang 1 le plus élevé sans perdre plus de 10 ou 25 % de chances : sur 800 cas d'essai vérifiés de façon exhaustive, sa recherche a toujours trouvé le meilleur jeu possible. Réglages de l'aide (nombre de 1, de N, de 2) : toutes les façons de cocher un match sont permises, et la grille proposée est la meilleure pour l'objectif choisi parmi celles qui respectent vos réglages ; vérifié par force brute sur 260 bulletins d'essai, pour chacun des quatre objectifs. Le direct : les résultats connus sont fixés, les matchs à jouer gardent leurs chances d'avant-match (calcul exact, vérifié par force brute) ; les joueurs encore en course et les gains viennent de la répartition des mises, avec les mêmes hypothèses que « Gains estimés ». Résultats automatiques : relevés environ toutes les heures pour les grilles de « Grilles FDJ du moment », au temps réglementaire, et retenus seulement quand deux sources indépendantes concordent ; le résultat officiel reste celui de la FDJ. Filtres des grilles : seules les combinaisons qui les respectent sont jouées ; avec une garantie, la page couvre toutes ces combinaisons (vérifié une à une) et indique la part des cas où le résultat sort des filtres. Fiche du match : chances ProbaFoot, part des joueurs et cotes du dernier relevé ; l'évolution compare les relevés du matin successifs (six au plus), dont les chiffres viennent des mêmes sources. Règles : règlement Loto Sports homologué par l'ANJ (décision 2026-PR-087). Tout le calcul se fait dans votre navigateur.</p></details>
+  <details class="method"><summary>Méthode et hypothèses de calcul</summary><p>Probabilités : cotes du bookmaker, marge retirée par la méthode de Shin puis recalibrées comme le moteur ProbaFoot (validé sur 18 412 matchs de 2024 à 2026). Ajouter les pourcentages de victoires à domicile, de nuls et de victoires à l'extérieur des équipes n'améliore pas ces probabilités (testé sur les mêmes matchs) : les cotes en tiennent déjà compte. Sans cote, la page utilise les fréquences moyennes (44 % / 26 % / 30 %). Les matchs sont supposés indépendants. « Viser le gain » et le gain moyen du rang 1 : estimation classique des jeux de répartition, d'après la part des mises des joueurs publiée par la FDJ (parts arrondies prises par excès), en supposant leurs choix indépendants d'un match à l'autre ; cette répartition évolue jusqu'à la clôture, et seul le rang 1 est pris en compte. Les grands favoris (70 % ou plus) et 28 grands clubs ne font pas plus de contre-performances que ne l'annoncent leurs cotes (testé sur les mêmes matchs) : l'écart exploitable est dans les mises des joueurs, pas dans les résultats. Gains estimés : 70 % des mises reviennent aux gagnants, partagés entre les rangs selon le règlement (45/55 au Loto Foot 7 et 8, 40/20/20/20 au 12 et au 15), avec le pactole comme minimum garanti du rang 1 ; le nombre de gagnants à chaque rang est estimé d'après la répartition des joueurs, et les mises totales d'après les rapports officiels de grilles comparables (modifiables). Quand personne n'atteint un rang, la FDJ abaisse les seuils : ce cas n'est pas modélisé. Système optimisé : ses grilles sont des combinaisons distinctes de vos choix, et une seule peut faire le rang 1 ; sa chance de rang 1 est donc la somme de leurs probabilités, et « viser le rang 1 » prend les plus probables, ce qui est optimal. « Viser le gain » cherche le jeu au gain moyen du rang 1 le plus élevé sans perdre plus de 10 ou 25 % de chances : sur 800 cas d'essai vérifiés de façon exhaustive, sa recherche a toujours trouvé le meilleur jeu possible. Réglages de l'aide (nombre de 1, de N, de 2) : toutes les façons de cocher un match sont permises, et la grille proposée est la meilleure pour l'objectif choisi parmi celles qui respectent vos réglages ; vérifié par force brute sur 260 bulletins d'essai, pour chacun des quatre objectifs. Le direct : les résultats connus sont fixés, les matchs à jouer gardent leurs chances d'avant-match (calcul exact, vérifié par force brute) ; les joueurs encore en course et les gains viennent de la répartition des mises, avec les mêmes hypothèses que « Gains estimés ». Résultats automatiques : relevés environ toutes les heures pour les grilles de « Grilles FDJ du moment », au temps réglementaire, et retenus seulement quand deux sources indépendantes concordent ; le résultat officiel reste celui de la FDJ. Filtres des grilles : seules les combinaisons qui les respectent sont jouées ; avec une garantie, la page couvre toutes ces combinaisons (vérifié une à une) et indique la part des cas où le résultat sort des filtres. Grilles multiples : les grilles simples d'un système sont regroupées en grilles multiples (doubles et triples, dans les limites de la FDJ et du prix choisi) qui contiennent exactement les mêmes combinaisons, chacune une seule fois : même mise et mêmes chances, contrôlé combinaison par combinaison ; le regroupement est cherché par une méthode gloutonne, qui ne garantit pas le plus petit nombre de grilles possible. Fiche du match : chances ProbaFoot, part des joueurs et cotes du dernier relevé ; l'évolution compare les relevés du matin successifs (six au plus), dont les chiffres viennent des mêmes sources. Règles : règlement Loto Sports homologué par l'ANJ (décision 2026-PR-087). Tout le calcul se fait dans votre navigateur.</p></details>
   <p>En moyenne, 70 centimes par euro misé reviennent à l'ensemble des joueurs : aucun système ne rend le jeu gagnant, il change seulement la façon de répartir vos chances. Jouer comporte des risques : endettement, isolement, dépendance. Pour être aidé, appelez le 09 74 75 13 13 (appel non surtaxé). Les jeux d'argent sont interdits aux mineurs.</p>
   <p>ProbaFoot est un outil gratuit et indépendant, sans lien avec la FDJ. Loto Foot est une marque de la FDJ. Aucun gain n'est garanti. ProbaFoot ne crée aucun code de jeu : le code à présenter en point de vente se génère uniquement sur le site ou l'appli de la FDJ.</p>
 </footer>
@@ -2156,6 +2158,109 @@ footer details.method summary{cursor:pointer;font-weight:700;min-height:44px;dis
     return { correct, best, rank: rankIndex >= 0 ? rankIndex + 1 : null, winners, complete: results.every((r) => r !== null) };
   }
 
+  // ------------------------------------------------------------ regroupement en grilles multiples
+  // Les grilles simples d'un système, regroupées en grilles multiples (doubles, triples) qui contiennent exactement ces
+  // combinaisons, chacune une seule fois : même mise, mêmes chances, moins de bulletins. Partition gloutonne en « boîtes »
+  // (produits de choix par match) : on part de la combinaison la plus isolée, on l'étend match par match tant que toute la
+  // boîte reste dans le système (avec un coup d'avance pour choisir l'extension), dans les limites FDJ d'une grille
+  // multiple et du prix maximal choisi. Contrôle final : chaque combinaison couverte une fois et une seule.
+  // Deux stratégies, on garde celle qui donne le moins de grilles : « la plus grande grille possible d'abord » (la meilleure
+  // en pratique, réservée aux systèmes de 800 grilles au plus pour rester rapide) et « la combinaison la plus isolée
+  // d'abord », relancée quelques fois.
+  function packGrids(grids, formula, cap = Infinity, tries = 4) {
+    let best = grids.length <= 800 ? packOnce(grids, formula, cap, null, true) : null;
+    for (let r = 0; r < tries && !(best && best.length <= 1); r++) {
+      const p = packOnce(grids, formula, cap, r ? mulberry32(7919 * r) : null, false);
+      if (!best || p.length < best.length) best = p;
+    }
+    return best || [];
+  }
+  // Un passage ; rand : null pour le passage de référence, sinon départs et extensions départagés au hasard (graine fixe,
+  // donc le même système redonne toujours les mêmes grilles multiples).
+  function packOnce(grids, formula, cap, rand, largest) {
+    const G = grids.length;
+    if (!G) return [];
+    const n = grids[0].length;
+    const maxCost = Math.max(1, Math.min(Math.floor(cap) || 1, multipleCap(formula))), A = formula.maxD, Bt = formula.maxT;
+    const pow = []; for (let i = 0, p = 1; i < n; i++, p *= 3) pow.push(p);
+    const keyOf = (g) => { let k = 0; for (let i = 0; i < n; i++) k += g[i] * pow[i]; return k; };
+    const idx = new Map();
+    const simple = () => grids.map((g) => g.map((x) => [x]));
+    for (let j = 0; j < G; j++) { const k = keyOf(grids[j]); if (idx.has(k)) return simple(); idx.set(k, j); }
+    if (maxCost < 2) return simple();
+    const alive = new Uint8Array(G).fill(1), deg = new Int32Array(G);
+    const eachNb = (j, f) => {
+      const g = grids[j], k = keyOf(g);
+      for (let i = 0; i < n; i++) for (let d = 1; d < 3; d++) { const j2 = idx.get(k + (((g[i] + d) % 3) - g[i]) * pow[i]); if (j2 !== undefined && alive[j2]) f(j2); }
+    };
+    for (let j = 0; j < G; j++) eachNb(j, () => deg[j]++);
+    const keysOf = (S) => { let ks = [0]; for (let i = 0; i < n; i++) { const c = S[i]; if (c.length === 1) { const a = c[0] * pow[i]; for (let t = 0; t < ks.length; t++) ks[t] += a; } else ks = ks.flatMap((k) => c.map((x) => k + x * pow[i])); } return ks; };
+    // La tranche ajoutée (match i fixé à k, les autres matchs dans S) est-elle entièrement dans le système restant ?
+    const sliceOk = (S, i, k) => { const T = S.slice(); T[i] = [k]; for (const key of keysOf(T)) { const j = idx.get(key); if (j === undefined || !alive[j]) return false; } return true; };
+    const moves = (S, cost, d, t) => {
+      const out = [];
+      for (let i = 0; i < n; i++) {
+        const sz = S[i].length;
+        if (sz === 3) continue;
+        const d2 = d + (sz === 1 ? 1 : -1), t2 = t + (sz === 2 ? 1 : 0), c2 = (cost / sz) * (sz + 1);
+        if (d2 > A || t2 > Bt || c2 > maxCost) continue;
+        for (let k = 0; k < 3; k++) if (!S[i].includes(k) && sliceOk(S, i, k)) out.push({ i, k, c2, d2, t2 });
+      }
+      return out;
+    };
+    const look = G <= 3000;
+    const packs = [];
+    let size = null;
+    let left = G;
+    const grow = (s0) => {
+      let S = grids[s0].map((x) => [x]), cost = 1, d = 0, t = 0;
+      for (;;) {
+        const mv = moves(S, cost, d, t);
+        if (!mv.length) break;
+        let best = mv[0], bestScore = -1;
+        if (look && mv.length > 1) for (const m of mv) {
+          const T = S.slice(); T[m.i] = S[m.i].concat(m.k).sort();
+          const sc = moves(T, m.c2, m.d2, m.t2).length * 4 + (m.c2 / cost === 2 ? 1 : 0) + (rand ? 3 * rand() : 0);
+          if (sc > bestScore) { bestScore = sc; best = m; }
+        }
+        S = S.slice(); S[best.i] = S[best.i].concat(best.k).sort(); cost = best.c2; d = best.d2; t = best.t2;
+      }
+      return [S, cost];
+    };
+    while (left > 0) {
+      let S = null;
+      if (largest) {
+        // La plus grande grille multiple qu'on puisse former à partir d'une combinaison restante (à égalité : la plus isolée).
+        // Évaluation paresseuse : la taille gardée pour chaque départ ne fait que baisser quand des combinaisons partent ;
+        // on recalcule la meilleure candidate et on la prend si elle reste en tête.
+        if (!size) { size = new Float64Array(G); for (let j = 0; j < G; j++) size[j] = deg[j] > 0 ? grow(j)[1] : 1; }
+        for (;;) {
+          let j = -1;
+          for (let x = 0; x < G; x++) if (alive[x] && (j < 0 || size[x] > size[j] || (size[x] === size[j] && deg[x] < deg[j]))) j = x;
+          if (deg[j] === 0) { S = grids[j].map((x) => [x]); break; }
+          const [T, c] = grow(j);
+          let top = 0;
+          for (let x = 0; x < G; x++) if (alive[x] && x !== j && size[x] > top) top = size[x];
+          size[j] = c;
+          if (c >= top) { S = T; break; }
+        }
+      } else {
+        let s = -1;
+        if (rand) { let m = Infinity; const cand = []; for (let j = 0; j < G; j++) if (alive[j]) { if (deg[j] < m) { m = deg[j]; cand.length = 0; } if (deg[j] === m) cand.push(j); } s = cand[Math.floor(rand() * cand.length)]; }
+        else for (let j = 0; j < G; j++) if (alive[j] && (s < 0 || deg[j] < deg[s])) s = j;
+        S = grow(s)[0];
+      }
+      for (const key of keysOf(S)) { const j = idx.get(key); alive[j] = 0; left--; }
+      for (const key of keysOf(S)) eachNb(idx.get(key), (j2) => deg[j2]--);
+      packs.push(S);
+    }
+    // Contrôle : chaque combinaison du système exactement une fois, rien d'autre.
+    const seen = new Uint8Array(G);
+    for (const S of packs) for (const key of keysOf(S)) { const j = idx.get(key); if (j === undefined || seen[j]) return simple(); seen[j] = 1; }
+    if (seen.some((x) => !x)) return simple();
+    return packs;
+  }
+
   const api = {
     ENGINE, FORMULAS, RETURN_RATE, DEFAULT_PROBS, MAX_GRIDS,
     shin, engine, probsFromOdds, validOdds,
@@ -2165,7 +2270,7 @@ footer details.method summary{cursor:pointer;font-weight:700;min-height:44px;dis
     buildSystem, assembleSystem, checkResults, suggestGrid, multipleCap, anyRankProb, LIB,
     crowdShares, shareVsFavourites, suggestGain, crowdGaps, OPTS, GAIN_MU,
     RANK_SHARES, defaultStakes, shareOfPool, crowdCentral, payoutSetup, payoutFor, multipleCounts, estimateGains, suggestMinGain,
-    archiveCheck, suggestConstrained, liveStatus, filterSpec, passesFilter, filterMask, MAX_COMBOS, enumerateCombos, topIndices, optimizeSystem, systemValue, optimizedInfo, buildOptimized,
+    archiveCheck, suggestConstrained, liveStatus, packGrids, filterSpec, passesFilter, filterMask, MAX_COMBOS, enumerateCombos, topIndices, optimizeSystem, systemValue, optimizedInfo, buildOptimized,
   };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.PF = api;
@@ -2219,7 +2324,7 @@ function histFor(g, i) {
 // Lien vers la page officielle d'une grille : uniquement une page « grilles » du site Parions Sport Point de Vente.
 const FDJ_GRID = /^https:\/\/www\.pointdevente\.parionssport\.fdj\.fr\/grilles\/loto-foot\/loto-foot-(7|8|12|15)\/\d{1,9}$/;
 const fdjLink = (u) => (typeof u === "string" && FDJ_GRID.test(u) ? u : null);
-const S = { fdj: null, formula: "LF7", name: "", example: false, matches: [], results: [], reduce: { g: 1, part: "100", pond: true, budget: 10, kind: "garantie", goal: "rang1", loss: 25, minGain: 50000, filters: { counts: [[null, null], [null, null], [null, null]], surprises: [null, null] } }, helper: { budget: 16, goal: "rang1", loss: 25, minGain: 50000, counts: [{ m: "libre", v: null }, { m: "libre", v: null }, { m: "libre", v: null }] }, pactole: null, gains: { pactole: null, stakes: null }, system: null, sig: "", savedId: null, source: "", official: [], officialId: null, autoRes: {}, undo: null, showOdds: null };
+const S = { fdj: null, formula: "LF7", name: "", example: false, matches: [], results: [], reduce: { g: 1, part: "100", pond: true, budget: 10, kind: "garantie", regroup: true, packCap: null, goal: "rang1", loss: 25, minGain: 50000, filters: { counts: [[null, null], [null, null], [null, null]], surprises: [null, null] } }, helper: { budget: 16, goal: "rang1", loss: 25, minGain: 50000, counts: [{ m: "libre", v: null }, { m: "libre", v: null }, { m: "libre", v: null }] }, pactole: null, gains: { pactole: null, stakes: null }, system: null, sig: "", savedId: null, source: "", official: [], officialId: null, autoRes: {}, undo: null, showOdds: null };
 
 function loadDraft() {
   const d = store.get("probafoot.brouillon.v1");
@@ -2279,7 +2384,7 @@ const staleText = () => (S.csig !== csig()
 // Système en cours au format compact des grilles enregistrées (aussi gardé dans le brouillon).
 function systemRecord() {
   const s = S.system;
-  return { g: s.guarantee, m: s.mode, t: s.target, b: s.budget, p: !!s.pond, meth: s.method, grilles: s.grids.map((g) => g.map((x) => SYM[x]).join("")).join(";"), ...(s.opt ? { o: { goal: s.opt.objective, loss: s.opt.maxLoss, min: s.opt.target } } : {}), ...(s.filters ? { f: s.filters } : {}), ...(s.recovered ? { re: 1 } : {}) };
+  return { g: s.guarantee, m: s.mode, t: s.target, b: s.budget, p: !!s.pond, meth: s.method, grilles: s.grids.map((g) => g.map((x) => SYM[x]).join("")).join(";"), ...(s.opt ? { o: { goal: s.opt.objective, loss: s.opt.maxLoss, min: s.opt.target } } : {}), ...(s.filters ? { f: s.filters } : {}), ...(s.recovered ? { re: 1 } : {}), ...(s.packCap ? { pk: s.packCap } : {}) };
 }
 // Recrée un système enregistré (Mes grilles ou brouillon) : grilles relues, vérifiées, réglages repris.
 function restoreSystem(x) {
@@ -2291,6 +2396,7 @@ function restoreSystem(x) {
     S.system = PF.assembleSystem(PF.FORMULAS[S.formula], matches, grids, { guarantee: x.g, mode: x.m, target: x.t, budget: x.b, method: x.meth || "grilles enregistrées", filters: x.f || null });
     S.reduce.filters = x.f || { counts: [[null, null], [null, null], [null, null]], surprises: [null, null] };
     S.system.pond = !!x.p; S.sig = sig(); S.csig = csig();
+    S.system.packCap = Number.isFinite(+x.pk) && +x.pk >= 2 ? +x.pk : 0;
     if (x.re) S.system.recovered = true;
     if (x.m === "optimise") {
       const o = x.o || {}, F = PF.FORMULAS[S.formula];
@@ -2626,6 +2732,7 @@ function buildNow() {
       S.system = PF.buildSystem(c.F, matches, opt);
       S.system.pond = S.reduce.pond;
       S.system.recovered = !!playLock();
+      S.system.packCap = S.reduce.regroup ? packCapValue() : 0;
       S.sig = sig(); S.csig = csig(); if (!S.system.recovered) S.savedId = null;
       renderSystem(); renderResults(); saveDraft();
       $("#systeme").scrollIntoView();
@@ -2649,6 +2756,7 @@ function buildOptimizedNow(c) {
       else {
         S.system = r; S.system.pond = true;
         S.system.recovered = !!playLock();
+        S.system.packCap = S.reduce.regroup ? packCapValue() : 0;
         S.sig = sig(); S.csig = csig(); if (!S.system.recovered) S.savedId = null;
         renderSystem(); renderResults(); saveDraft();
         $("#systeme").scrollIntoView();
@@ -2729,35 +2837,65 @@ function qualityText(sys) {
   if (r) q = k <= r[0] ? " C'est le minimum possible (prouvé)." : k <= r[1] ? ` Le meilleur système publié en compte autant ; le minimum prouvé est ${r[0]}.` : ` Le meilleur système publié en compte ${r[1]} (minimum prouvé : ${r[0]}).`;
   return `Construction : ${esc(sys.method)}.${q}`;
 }
+// ---------------------------------------------------------------- grilles multiples (regroupement)
+// Les bulletins à jouer : grilles simples, ou grilles multiples qui contiennent exactement les mêmes combinaisons.
+// unit[i] : issues cochées au match i. Le calcul des chances reste fait sur les grilles simples (sys.grids).
+const unitCost = (u) => u.reduce((t, c) => t * c.length, 1);
+const packCapValue = () => { const F = PF.FORMULAS[S.formula], cap = PF.multipleCap(F), v = Math.round(+S.reduce.packCap); return Number.isFinite(v) && v >= 2 ? Math.min(v, cap) : cap; };
+function packedFor(sys, cap) {
+  if (!sys._packs) sys._packs = new Map();
+  if (!sys._packs.has(cap)) {
+    // Bulletins les plus chers d'abord, puis dans l'ordre des grilles simples : plus simple à recopier.
+    const units = PF.packGrids(sys.grids, sys.formula, cap);
+    sys._packs.set(cap, units.map((u, k) => [u, k]).sort((a, b) => unitCost(b[0]) - unitCost(a[0]) || a[1] - b[1]).map((x) => x[0]));
+  }
+  return sys._packs.get(cap);
+}
+function playUnits(sys) {
+  if (!sys.packCap) return sys.grids.map((g) => g.map((x) => [x]));
+  return packedFor(sys, sys.packCap);
+}
+const unitWord = (sys, n) => (sys.packCap ? plural(n, "grille à jouer", "grilles à jouer") : plural(n, "grille", "grilles"));
+// Prix des bulletins, du plus cher au moins cher : « 4 à 8 €, 15 à 4 €… ».
+function packMix(units) {
+  const h = new Map();
+  for (const u of units) { const c = unitCost(u); h.set(c, (h.get(c) || 0) + 1); }
+  return [...h.entries()].sort((a, b) => b[0] - a[0]).map(([c, k]) => `${k} à ${eur(c)}`).join(", ");
+}
+
 // Bilan de chaque grille d'un système avec les résultats connus : bons, erreurs, matchs à jouer, rang encore possible
 // (ou obtenu quand tout est joué). Un match annulé compte juste pour toutes les grilles.
 const resKnown = (v) => v === 0 || v === 1 || v === 2 || v === -1;
 function gridChecks(sys, results) {
   const F = sys.formula, n = S.matches.length, maxErr = Math.max(...F.errors.filter((e) => e < n));
-  return sys.grids.map((g, k) => {
+  return playUnits(sys).map((u, k) => {
     let good = 0, bad = 0, left = 0;
-    g.forEach((x, i) => { const v = results[i]; if (!resKnown(v)) left++; else if (v === -1 || v === x) good++; else bad++; });
+    u.forEach((c, i) => { const v = results[i]; if (!resKnown(v)) left++; else if (v === -1 || c.includes(v)) good++; else bad++; });
     const rank = bad <= maxErr ? F.errors.indexOf(bad) + 1 : null;
-    return { k, good, bad, left, rank, final: left === 0 };
+    return { k, good, bad, left, rank, final: left === 0, cost: unitCost(u) };
   });
 }
 // Grilles d'un système en tableaux (matchs en lignes, grilles en colonnes). Avec des résultats : colonne « Rés. »,
 // cases justes en vert, fausses en rouge barrées, et sous chaque grille ses erreurs et son rang possible ou obtenu.
 function blocks(sys, per = 10, marks = false) {
-  const vset = new Set(sys.variable), G = sys.grids.length, out = [], n = S.matches.length;
+  const units = playUnits(sys), multi = !!sys.packCap;
+  if (multi) per = Math.min(per, 8);
+  const vset = new Set(sys.variable), G = units.length, out = [], n = S.matches.length;
   const R = S.results, anyRes = marks && R.some(resKnown);
   const chk = anyRes ? gridChecks(sys, R) : null;
   const bestBad = chk ? Math.min(...chk.map((c) => c.bad)) : null;
   for (let s = 0; s < G; s += per) {
     const cols = []; for (let c = s; c < Math.min(G, s + per); c++) cols.push(c);
     const cell = (c, i) => {
-      const x = sys.grids[c][i], v = R[i];
+      const x = units[c][i], v = R[i];
       const cls = [vset.has(i) ? "v" : "base"];
-      if (anyRes && resKnown(v)) cls.push(v === -1 || v === x ? "hit" : "miss");
-      return `<td class="${cls.join(" ")}">${SYM[x]}</td>`;
+      if (x.length > 1) cls.push("mul");
+      if (anyRes && resKnown(v)) cls.push(v === -1 || x.includes(v) ? "hit" : "miss");
+      return `<td class="${cls.join(" ")}">${x.map((k) => SYM[k]).join("")}</td>`;
     };
+    const price = multi ? `<tr class="price"><td class="m">Prix</td>${anyRes ? '<td class="rescol"></td>' : ""}${cols.map((c) => `<td>${unitCost(units[c])}${NB}€</td>`).join("")}</tr>` : "";
     const resCell = (i) => (anyRes ? `<td class="rescol">${R[i] === -1 ? "×" : resKnown(R[i]) ? SYM[R[i]] : "·"}</td>` : "");
-    const foot = anyRes ? `<tfoot><tr><td class="m">Err.</td><td class="rescol"></td>${cols.map((c) => `<td class="${chk[c].bad === 0 ? "ok0" : chk[c].rank ? "" : "ko"}">${chk[c].bad}</td>`).join("")}</tr><tr><td class="m">Rang</td><td class="rescol"></td>${cols.map((c) => `<td class="${chk[c].rank ? (chk[c].final ? "ok0" : "") : "ko"}">${chk[c].rank ? (chk[c].final ? "" : "≤") + chk[c].rank : "—"}</td>`).join("")}</tr></tfoot>` : "";
+    const foot = anyRes ? `<tfoot>${price}<tr><td class="m">Err.</td><td class="rescol"></td>${cols.map((c) => `<td class="${chk[c].bad === 0 ? "ok0" : chk[c].rank ? "" : "ko"}">${chk[c].bad}</td>`).join("")}</tr><tr><td class="m">Rang</td><td class="rescol"></td>${cols.map((c) => `<td class="${chk[c].rank ? (chk[c].final ? "ok0" : "") : "ko"}">${chk[c].rank ? (chk[c].final ? "" : "≤") + chk[c].rank : "—"}</td>`).join("")}</tr></tfoot>` : price ? `<tfoot>${price}</tfoot>` : "";
     out.push(`<div class="blk"><table><thead><tr><th>Match</th>${anyRes ? '<th class="rescol">Rés.</th>' : ""}${cols.map((c) => `<th${chk && chk[c].bad === bestBad && chk[c].rank ? ' class="best"' : ""}>${c + 1}</th>`).join("")}</tr></thead><tbody>${S.matches.map((m, i) => `<tr><td class="m">${i + 1}</td>${resCell(i)}${cols.map((c) => cell(c, i)).join("")}</tr>`).join("")}</tbody>${foot}</table></div>`);
   }
   return `<div class="grids">${out.join("")}</div>`;
@@ -2780,20 +2918,20 @@ function renderResGrids() {
   const done = chk[0].left === 0;
   const bestTxt = best.length === 1 ? `grille ${best[0].k + 1}` : best.length <= 4 ? `grilles ${best.map((c) => c.k + 1).join(", ")}` : `${best.length} grilles`;
   const sum = done
-    ? (best[0].rank ? `Meilleure : <b>${bestTxt}</b>, ${n - bestBad}/${n}, <b>rang ${best[0].rank}</b>. ${plural(alive, "grille gagnante", "grilles gagnantes")} sur ${sys.grids.length}.` : `Aucune grille n'atteint un rang : la meilleure (${bestTxt}) fait ${n - bestBad}/${n}.`)
-    : `Meilleure pour l'instant : <b>${bestTxt}</b>, ${plural(bestBad, "erreur", "erreurs")}. <b>${alive}</b> grille${alive > 1 ? "s" : ""} sur ${sys.grids.length} encore en course pour un rang.`;
+    ? (best[0].rank ? `Meilleure : <b>${bestTxt}</b>, ${n - bestBad}/${n}, <b>rang ${best[0].rank}</b>. ${plural(alive, "grille gagnante", "grilles gagnantes")} sur ${chk.length}.` : `Aucune grille n'atteint un rang : la meilleure (${bestTxt}) fait ${n - bestBad}/${n}.`)
+    : `Meilleure pour l'instant : <b>${bestTxt}</b>, ${plural(bestBad, "erreur", "erreurs")}. <b>${alive}</b> grille${alive > 1 ? "s" : ""} sur ${chk.length} encore en course pour un rang.`;
   const items = chk.map((c) => {
     const st = c.final ? (c.rank ? `<span class="s good">Rang ${c.rank}</span>` : `<span class="s">Pas de rang</span>`)
       : c.rank === 1 ? `<span class="s good">Sans faute : rang 1 possible</span>` : c.rank ? `<span class="s">Rang ${c.rank} encore possible</span>` : `<span class="s">Plus de rang possible</span>`;
     const cls = ["rg-item", c.bad === bestBad && c.rank ? "best" : "", c.final && c.rank ? "win" : "", !c.rank ? "out" : ""].filter(Boolean).join(" ");
-    return `<div class="${cls}"><div class="h"><span class="n">Grille ${c.k + 1}</span><span class="sc">${c.good}<span class="s">/${n - c.left}</span></span></div><div class="s">${plural(c.bad, "erreur", "erreurs")}${c.left ? ` · ${c.left} à jouer` : ""}</div>${st}</div>`;
+    return `<div class="${cls}"><div class="h"><span class="n">Grille ${c.k + 1}${sys.packCap ? `<span class="s"> · ${c.cost}${NB}€</span>` : ""}</span><span class="sc">${c.good}<span class="s">/${n - c.left}</span></span></div><div class="s">${plural(c.bad, "erreur", "erreurs")}${c.left ? ` · ${c.left} à jouer` : ""}</div>${st}</div>`;
   }).join("");
-  box.innerHTML = `<h3 style="margin-top:14px">Vos ${sys.grids.length} grilles, une par une</h3><p class="rg-sum">${sum}</p><div class="rg-list">${items}</div>
+  box.innerHTML = `<h3 style="margin-top:14px">Vos ${chk.length} grilles, une par une</h3><p class="rg-sum">${sum}</p><div class="rg-list">${items}</div>
     <details class="tbl"><summary>Voir les grilles case par case</summary>${RES_LEGEND}${blocks(sys, 10, true)}</details>`;
 }
 const by5 = (arr) => arr.reduce((t, x, i) => t + (i === 0 ? "" : i % 5 === 0 ? "  |  " : " ") + x, "");
-const gridsText = (sys) => sys.grids.map((g, k) => `Grille ${String(k + 1).padStart(3, " ")} : ${by5(g.map((x) => SYM[x]))}`).join("\n");
-const gridsCsv = (sys) => ["grille;" + S.matches.map((m, i) => "match_" + (i + 1)).join(";")].concat(sys.grids.map((g, k) => `${k + 1};${g.map((x) => SYM[x]).join(";")}`)).join("\n") + "\n";
+const gridsText = (sys) => playUnits(sys).map((u, k) => `Grille ${String(k + 1).padStart(3, " ")} : ${by5(u.map((c) => c.map((x) => SYM[x]).join("").padEnd(sys.packCap ? 3 : 1, " ")))}${sys.packCap ? `  (${unitCost(u)} €)` : ""}`).join("\n");
+const gridsCsv = (sys) => ["grille;prix;" + S.matches.map((m, i) => "match_" + (i + 1)).join(";")].concat(playUnits(sys).map((u, k) => `${k + 1};${unitCost(u)};${u.map((c) => c.map((x) => SYM[x]).join("")).join(";")}`)).join("\n") + "\n";
 
 function sysTitle(sys) {
   if (sys.mode === "optimise") return `Système optimisé de ${plural(sys.grids.length, "grille", "grilles")} : ${GOAL_NAMES[sys.opt.objective] || ""}`;
@@ -2827,7 +2965,7 @@ function renderSystem() {
     <p class="lead">${plural(G, "grille simple", "grilles simples")}, ${eur(G)}, au lieu de ${fint(full)} (${eur(full)}) pour la grille multiple complète${saving > 0 ? ` : ${Math.round(100 * saving)}${NB}% de mise en moins` : ""}.</p>
     ${sys.mode === "optimise" ? `<p>${esc(optText(sys))}</p>${sys.opt.known ? `<p>${optGainText(sys)}</p>` : ""}${sys.filterInfo ? `<p>${filterText(sys)}</p>` : ""}<p class="small mute">${optVerifyText(sys)}</p>` : `<p>${esc(guaranteeText(sys))}</p>${sys.filterInfo ? `<p>${filterText(sys)}</p>` : ""}
     <p class="small mute">${verifyText(sys)}</p>`}
-    <div class="tiles"><div class="tile"><div class="l">Mise</div><div class="v">${eur(G)}</div><div class="s">${plural(G, "grille", "grilles")}</div></div>
+    <div class="tiles"><div class="tile"><div class="l">Mise</div><div class="v">${eur(G)}</div><div class="s">${sys.packCap ? plural(playUnits(sys).length, "grille à recopier", "grilles à recopier") : plural(G, "grille", "grilles")}</div></div>
     <div class="tile"><div class="l">Rang 1</div><div class="v">${pct(PF.pAtLeast(sys.stats, F, 1))}</div><div class="s">${oneIn(PF.pAtLeast(sys.stats, F, 1)) || "&nbsp;"}</div></div>
     <div class="tile"><div class="l">Au moins un rang</div><div class="v">${pct(PF.pAnyGain(sys.stats, F))}</div><div class="s">${oneIn(PF.pAnyGain(sys.stats, F)) || "&nbsp;"}</div></div></div>
     <table class="cmp"><thead><tr><th>Chances</th>${cols.map(([n]) => `<th class="n">${n}</th>`).join("")}</tr></thead><tbody>
@@ -2836,7 +2974,7 @@ function renderSystem() {
     </tbody></table>
     <p class="small mute">Probabilité d'avoir au moins une grille à ce rang ou mieux${sys.stats.exact ? "" : " (estimée par simulation)"}. « Grille complète » : votre grille multiple jouée en entier ; « Favoris » : une seule grille avec l'issue la plus probable de chaque match. ${qualityText(sys)}</p>
     <h3 style="margin-top:18px">Les grilles à jouer</h3>
-    <p class="small mute">En gras : matchs en double ou en triple ; en gris : vos bases.</p>
+    <div id="sys-pack">${packControls(sys)}</div>
     <div id="sys-grids"></div>
     <div class="actions">
       <button class="btn primary" type="button" id="b-recopy-sys">Recopier une à une</button>
@@ -2848,11 +2986,29 @@ function renderSystem() {
     <p class="small" id="copy-msg" aria-live="polite"></p>`;
   renderSysGrids();
 }
+// Choix « grilles simples » ou « grilles multiples » et prix maximal d'une grille multiple : mêmes combinaisons, même mise.
+function packControls(sys) {
+  const G = sys.grids.length, F = sys.formula, cap = PF.multipleCap(F);
+  const packed = packedFor(sys, packCapValue()), P = packed.length;
+  const on = !!sys.packCap, units = playUnits(sys);
+  const capNow = on ? sys.packCap : packCapValue();
+  const gain = P < G;
+  const head = `<div class="seg" role="group" aria-label="Forme des grilles"><button type="button" data-pack="0" aria-pressed="${!on}">${G} grilles simples</button><button type="button" data-pack="1" aria-pressed="${on}">${gain ? `${P} grilles multiples` : "Grilles multiples"}</button></div>`;
+  const capRow = `<div class="inline pack-cap"><label for="pack-cap">Prix maximal d'une grille</label><input id="pack-cap" type="number" inputmode="numeric" min="2" max="${cap}" value="${capNow}"><span>€</span></div><p class="hint" style="margin:4px 0 0">Plafond de la FDJ pour une grille multiple ${esc(F.name)} : ${cap}${NB}€. Baissez-le pour des bulletins moins chers, au prix de quelques grilles en plus.</p>`;
+  let txt;
+  if (on) txt = units.length < G
+    ? `<b>${plural(units.length, "grille", "grilles")} à recopier au lieu de ${G}</b> : ${packMix(units)}. Même mise (${eur(G)}) et mêmes chances : chaque combinaison du système est jouée une fois et une seule (vérifié). En gras : doubles et triples.`
+    : `Ces grilles ne se regroupent pas : aucune paire de grilles ne diffère d'un seul match${sys.mode !== "optimise" ? ". Un système à garantie écarte justement ses grilles les unes des autres ; avec la méthode « Optimisé », les combinaisons voisines se regroupent bien" : ""}.`;
+  else txt = gain
+    ? `Ce système peut se jouer en <b>${plural(P, "grille multiple", "grilles multiples")}</b> au lieu de ${G} grilles simples, pour la même mise et les mêmes chances.`
+    : `En gras : matchs en double ou en triple ; en gris : vos bases.`;
+  return `${head}${on || gain ? capRow : ""}<p class="small">${txt}</p>`;
+}
 
 function printable(sys) {
   const F = sys.formula, title = `${F.name} — ${sysTitle(sys)}`;
   const rows = S.matches.map((m, i) => `<tr><td>${i + 1}</td><td>${esc(m.label || "Match " + (i + 1))}</td><td>${m.choices.slice().sort().map((k) => SYM[k]).join("")}</td></tr>`).join("");
-  return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title><style>body{font:14px/1.45 system-ui,sans-serif;color:#000;background:#fff;margin:24px}h1{font-size:20px}table{border-collapse:collapse;margin:8px 0}td,th{border:1px solid #999;padding:3px 7px;text-align:center}td:nth-child(2){text-align:left}.g{display:flex;flex-wrap:wrap;gap:10px}.b{break-inside:avoid}</style></head><body><h1>${esc(title)}</h1><p>${esc(S.name || "")} · ${today()} · ${plural(sys.grids.length, "grille", "grilles")}, ${eur(sys.grids.length)}</p><p>${esc(sys.mode === "optimise" ? optText(sys) : guaranteeText(sys))}</p><table><tr><th>#</th><th>Match</th><th>Choix</th></tr>${rows}</table><div class="g">${blocks(sys).replace(/class="blk"/g, 'class="b"')}</div><p style="font-size:12px">ProbaFoot. Jouer comporte des risques : endettement, isolement, dépendance. 09 74 75 13 13. Interdit aux mineurs.</p></body></html>`;
+  return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title><style>body{font:14px/1.45 system-ui,sans-serif;color:#000;background:#fff;margin:24px}h1{font-size:20px}table{border-collapse:collapse;margin:8px 0}td,th{border:1px solid #999;padding:3px 7px;text-align:center}td:nth-child(2){text-align:left}.g{display:flex;flex-wrap:wrap;gap:10px}.b{break-inside:avoid}</style></head><body><h1>${esc(title)}</h1><p>${esc(S.name || "")} · ${today()} · ${plural(playUnits(sys).length, "grille", "grilles")}${sys.packCap ? ` (${packMix(playUnits(sys))})` : ""}, ${eur(sys.grids.length)}</p><p>${esc(sys.mode === "optimise" ? optText(sys) : guaranteeText(sys))}</p><table><tr><th>#</th><th>Match</th><th>Choix</th></tr>${rows}</table><div class="g">${blocks(sys).replace(/class="blk"/g, 'class="b"')}</div><p style="font-size:12px">ProbaFoot. Jouer comporte des risques : endettement, isolement, dépendance. 09 74 75 13 13. Interdit aux mineurs.</p></body></html>`;
 }
 
 async function saveFile(name, data) {
@@ -2957,6 +3113,12 @@ async function saveCurrent() {
 function noteStore(t) { $("#store-note").textContent = t; }
 // Où en est une grille enregistrée : ses résultats (et ceux relevés depuis pour sa grille FDJ), puis, pour un système,
 // la meilleure de ses grilles ; pour une grille simple ou multiple, ses erreurs.
+const SAVED_PACKS = new Map();
+function savedPacks(key, simple, F, cap) {
+  const k = F.code + "|" + cap + "|" + key;
+  if (!SAVED_PACKS.has(k)) SAVED_PACKS.set(k, PF.packGrids(simple, F, cap));
+  return SAVED_PACKS.get(k);
+}
 function savedStatus(x) {
   const F = PF.FORMULAS[x.formule] || PF.FORMULAS.LF7, n = Array.isArray(x.matchs) ? x.matchs.length : 0;
   if (!n) return "";
@@ -2969,8 +3131,9 @@ function savedStatus(x) {
   const errsOf = (pick) => res.reduce((t, v, i) => t + (resKnown(v) && v !== -1 && !pick(i, v) ? 1 : 0), 0);
   let bad, label, extra = "";
   if (x.systeme && typeof x.systeme.grilles === "string") {
-    const grids = x.systeme.grilles.split(";").map((t) => [...t].map((ch) => SYM.indexOf(ch)));
-    const errs = grids.map((gr) => errsOf((i, v) => gr[i] === v));
+    const simple = x.systeme.grilles.split(";").map((t) => [...t].map((ch) => SYM.indexOf(ch)));
+    const grids = x.systeme.pk ? savedPacks(x.systeme.grilles, simple, F, x.systeme.pk) : simple.map((g) => g.map((v) => [v]));
+    const errs = grids.map((u) => errsOf((i, v) => u[i].includes(v)));
     bad = Math.min(...errs);
     const alive = errs.filter((e) => e <= maxErr).length;
     label = `meilleure grille ${known - bad}/${known} justes`;
@@ -2988,7 +3151,7 @@ function renderSaved() {
   $("#saved").innerHTML = items.length ? items.map((x) => {
     const F = PF.FORMULAS[x.formule] || PF.FORMULAS.LF7, sysN = x.systeme ? x.systeme.grilles.split(";").length : null;
     const cur = S.savedId === x.id, st = savedStatus(x);
-    return `<div class="it${cur ? " cur" : ""}"><div><div class="t">${esc(x.nom)}${cur ? '<span class="badge">ouverte</span>' : ""}</div><div class="d">${esc(F.name)} · ${esc(x.cree)} · ${sysN ? `système de ${plural(sysN, "grille", "grilles")}, ${eur(sysN)}` : "grille sans système"}</div>${st ? `<div class="st">${st}</div>` : ""}</div>
+    return `<div class="it${cur ? " cur" : ""}"><div><div class="t">${esc(x.nom)}${cur ? '<span class="badge">ouverte</span>' : ""}</div><div class="d">${esc(F.name)} · ${esc(x.cree)} · ${sysN ? (x.systeme.pk ? `système de ${eur(sysN)} en grilles multiples` : `système de ${plural(sysN, "grille", "grilles")}, ${eur(sysN)}`) : "grille sans système"}</div>${st ? `<div class="st">${st}</div>` : ""}</div>
       <div class="acts"><button class="btn${cur ? "" : " primary"}" type="button" data-open="${esc(x.id)}">${cur ? "Rouvrir" : "Ouvrir"}</button><button class="btn" type="button" data-del="${esc(x.id)}">Supprimer</button></div></div>`;
   }).join("") : `<p class="empty">Aucune grille enregistrée pour l'instant.</p>`;
 }
@@ -3341,6 +3504,7 @@ document.addEventListener("click", async (ev) => {
   if (t.classList.contains("box")) { const m = S.matches[+t.dataset.i], k = +t.dataset.k; m.choices = m.choices.includes(k) ? m.choices.filter((x) => x !== k) : m.choices.concat(k).sort(); changed(false); return; }
   if (t.dataset.g) { S.reduce.g = +t.dataset.g; renderReduce(); saveDraft(); return; }
   if (t.dataset.p) { S.reduce.part = t.dataset.p; renderReduce(); saveDraft(); return; }
+  if (t.dataset.pack != null && S.system) { S.reduce.regroup = t.dataset.pack === "1"; S.system.packCap = S.reduce.regroup ? packCapValue() : 0; refreshPack(); return; }
   if (t.dataset.rk) { S.reduce.kind = t.dataset.rk; renderReduce(); saveDraft(); return; }
   if (t.dataset.fiche != null) { openFiche(+t.dataset.fiche); return; }
   if (t.dataset.r !== undefined) {
@@ -3405,6 +3569,7 @@ document.addEventListener("input", (ev) => {
     clearTimeout(filtTimer); filtTimer = setTimeout(countFiltered, 300);
     saveDraft();
   }
+  else if (t.id === "pack-cap") { const v = Math.round(+t.value); if (v >= 2) { S.reduce.packCap = v; clearTimeout(packTimer); packTimer = setTimeout(() => { if (S.system && S.system.packCap) { S.system.packCap = packCapValue(); refreshPack(); } else saveDraft(); }, 400); } }
   else if (t.id === "h-min") { const v = Math.round(+t.value); if (v >= 1000) { S.helper.minGain = Math.min(1e9, v); renderRecap(); if (S.reduce.kind === "optimise") renderReduce(); saveDraft(); } }
   else if (t.id === "g-pactole" || t.id === "g-stakes") {
     const key = t.id === "g-pactole" ? "pactole" : "stakes";
@@ -3414,7 +3579,16 @@ document.addEventListener("input", (ev) => {
   }
 });
 
-let gainsTimer = 0;
+let gainsTimer = 0, packTimer = 0;
+// Après un changement de forme des grilles : contrôles, tableau, direct, enregistrement du brouillon.
+function refreshPack() {
+  const box = $("#sys-pack"); if (!box || !S.system) return;
+  const f = document.activeElement && document.activeElement.id === "pack-cap";
+  box.innerHTML = packControls(S.system);
+  if (f) { const i = $("#pack-cap"); i.focus(); const v = i.value; i.value = ""; i.value = v; }
+  const tile = document.querySelector("#sys-body .tile .s"); if (tile) tile.textContent = S.system.packCap ? plural(playUnits(S.system).length, "grille à recopier", "grilles à recopier") : plural(S.system.grids.length, "grille", "grilles");
+  renderSysGrids(); renderResGrids(); saveDraft();
+}
 // ---------------------------------------------------------------- fiabilité
 const FIAB = { stats: null, archives: null };
 const pc1 = (x) => (100 * x).toFixed(1).replace(".", ",") + NB + "%";
@@ -3542,7 +3716,7 @@ function openFiche(i) {
     if (systemFollowed() && m.choices.length > 1) {
       const c = [0, 0, 0];
       for (const g of S.system.grids) c[g[i]]++;
-      line += ` Votre système joue ${m.choices.map((k) => `${SYM[k]} dans ${plural(c[k], "grille", "grilles")}`).join(", ")}.`;
+      line += ` Votre système joue ${m.choices.map((k) => `${SYM[k]} dans ${plural(c[k], S.system.packCap ? "combinaison" : "grille", S.system.packCap ? "combinaisons" : "grilles")}`).join(", ")}.`;
     }
     notes.push(line);
   }
@@ -3559,7 +3733,7 @@ function closeFiche() { $("#fm").hidden = true; document.body.style.overflow = "
 function openRecopy(kind) {
   if (kind === "system" && !S.system) return;
   if (kind === "bulletin" && S.matches.some((m) => !m.choices.length)) { $("#h-out").textContent = "Cochez au moins une issue par match avant de recopier la grille."; return; }
-  const key = kind === "system" ? "sys:" + S.sig + ":" + S.system.grids.length : "bul:" + sig();
+  const key = kind === "system" ? "sys:" + S.sig + ":" + S.system.grids.length + ":" + (S.system.packCap || 0) : "bul:" + sig();
   if (RC.key !== key) { RC.key = key; RC.done = new Set(); RC.i = 0; }
   RC.kind = kind;
   $("#rc").hidden = false; document.body.style.overflow = "hidden";
@@ -3567,7 +3741,7 @@ function openRecopy(kind) {
 }
 function closeRecopy() { $("#rc").hidden = true; document.body.style.overflow = ""; }
 function rcGrids() {
-  if (RC.kind === "system") return S.system.grids.map((g) => g.map((k) => [k]));
+  if (RC.kind === "system") return playUnits(S.system);
   return [S.matches.map((m) => m.choices.slice().sort((a, b) => a - b))];
 }
 function renderRecopy() {
