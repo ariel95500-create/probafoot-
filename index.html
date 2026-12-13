@@ -105,6 +105,8 @@ header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 
   <div class="official" id="official" hidden><h3>Grilles FDJ du moment</h3><div id="official-list"></div></div>
   <div class="helper" id="helper">
     <h3>Aide : une grille conseillée pour votre mise</h3>
+    <p class="lock-note" id="h-lock" hidden></p>
+    <div id="h-body">
     <div class="row"><label for="h-budget">Mise maximale</label><input id="h-budget" type="number" inputmode="numeric" min="1" max="1000" value="16"><span>€</span></div>
     <div class="row"><div class="seg" id="h-goal" role="group" aria-label="Objectif"><button type="button" data-goal="rang1" aria-pressed="true">Viser le rang 1</button><button type="button" data-goal="un-rang" aria-pressed="false">Au moins un rang</button><button type="button" data-goal="gain" aria-pressed="false">Viser le gain</button><button type="button" data-goal="min-gain" aria-pressed="false">Gain minimal</button></div></div>
     <div class="row" id="h-min-row" hidden><label for="h-min">Au moins</label><input id="h-min" type="number" inputmode="numeric" min="1000" step="1000" value="50000"><span>€ au <span id="h-min-rank">15/15</span></span></div>
@@ -117,6 +119,7 @@ header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 
     <div id="h-gaps"></div>
     <div class="row"><button class="btn primary" id="b-help" type="button">Proposer une grille</button><button class="btn" id="b-undo" type="button" hidden>Annuler</button></div>
     <p class="small" id="h-out" aria-live="polite"></p>
+    </div>
   </div>
   <p class="sample" id="sample-note" hidden>Exemple chargé : équipes et cotes fictives. « Nouvelle grille » repart de zéro.</p>
   <p class="sample" id="source-note" hidden></p>
@@ -190,6 +193,7 @@ table.gains td{font-size:15px}.rng{display:block;font-size:12px;color:var(--mute
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--paper);font-size:13px;line-height:1.35;padding:6px 9px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-115%)}
 .fiab-grille{border-top:1px solid var(--line);padding:10px 0}.fiab-grille h4{margin:0 0 4px;font-size:15px}
 details.tbl summary{cursor:pointer;font-size:14px;color:var(--mute);margin:6px 0}
+.lock-note{margin:8px 0 0;padding:10px 12px;border-left:3px solid var(--ink);border-radius:8px;background:var(--soft);font-size:14px}
 .gaps{margin:4px 0 8px;padding-left:20px}.gaps li{font-size:14px;margin:4px 0}.gaps .ok{font-weight:700}
 </style>
 <aside class="side">
@@ -213,6 +217,8 @@ details.tbl summary{cursor:pointer;font-size:14px;color:var(--mute);margin:6px 0
   </section>
   <section class="card" aria-labelledby="t-reduire">
     <h2 id="t-reduire">Réduire la mise</h2>
+    <p class="lock-note" id="r-lock" hidden></p>
+    <div id="r-body">
     <div class="field"><span class="lab">Méthode</span><div class="seg" id="rkind" role="group" aria-label="Méthode de réduction"><button type="button" data-rk="garantie" aria-pressed="true">Garantie</button><button type="button" data-rk="optimise" aria-pressed="false">Optimisé</button></div></div>
     <p class="hint" id="rk-hint"></p>
     <div id="rk-garantie">
@@ -235,6 +241,7 @@ details.tbl summary{cursor:pointer;font-size:14px;color:var(--mute);margin:6px 0
     </details>
     <button class="btn primary" id="build" type="button" disabled>Chargement…</button>
     <p class="err" id="build-err" role="alert"></p>
+    </div>
   </section>
 </aside>
 </main>
@@ -2456,10 +2463,39 @@ function renderReduce() {
 let libReady = false;
 function setBuildButton(busy) {
   const b = $("#build");
-  b.disabled = !libReady || busy;
+  b.disabled = !libReady || busy || !!playLock();
   b.textContent = !libReady ? "Chargement de la bibliothèque…" : busy ? "Calcul en cours…" : "Construire le système";
 }
+// Grille close à la FDJ, ou résultats déjà connus : comme à la FDJ après la clôture, on ne prépare plus de jeu
+// (ni grille conseillée, ni système, ni recopie) ; on peut toujours cocher le jeu joué pour le suivre dans « Le direct ».
+function playLock() {
+  const g = currentOfficial();
+  if (g && new Date(g.cloture).getTime() <= Date.now()) return "cloturee";
+  if (S.results.some((r) => r === 0 || r === 1 || r === 2 || r === -1)) return "resultats";
+  return null;
+}
+const LOCK_TEXT = {
+  cloturee: {
+    aide: "Grille clôturée : comme à la FDJ, elle ne se joue plus, donc l'aide ne propose plus de grille. Cochez le jeu que vous aviez joué : « Le direct » le suit avec les résultats.",
+    reduire: "Grille clôturée : plus de système à construire. Un système joué se retrouve dans « Mes grilles » s'il y a été enregistré avant la clôture.",
+  },
+  resultats: {
+    aide: "Des résultats sont déjà connus : l'aide ne propose pas de grille sur des matchs joués. Pour en préparer une, chargez une grille ouverte ou effacez les résultats dans « Le direct ».",
+    reduire: "Des résultats sont déjà connus : pas de système à construire sur des matchs joués. Chargez une grille ouverte ou effacez les résultats dans « Le direct ».",
+  },
+};
+function renderLock() {
+  const lock = playLock();
+  $("#h-lock").hidden = $("#r-lock").hidden = !lock;
+  $("#h-body").hidden = $("#r-body").hidden = !!lock;
+  if (lock) { $("#h-lock").textContent = LOCK_TEXT[lock].aide; $("#r-lock").textContent = LOCK_TEXT[lock].reduire; }
+  $("#b-recopy").hidden = !!lock;
+  if (lock && !S.system) $("#sys-body").innerHTML = `<p class="empty" data-lock="1">${lock === "cloturee" ? "Grille clôturée : pas de nouveau système. Pour suivre un système joué, ouvrez-le depuis « Mes grilles »." : "Des résultats sont connus : pas de nouveau système sur des matchs joués."}</p>`;
+  else if (!lock && $("#sys-body [data-lock]")) $("#sys-body").innerHTML = `<p class="empty">Cochez des doubles ou des triples, choisissez une méthode puis « Construire le système ». Les grilles à jouer s'afficheront ici, vérifiées une à une.</p>`;
+  setBuildButton(false);
+}
 function buildNow() {
+  if (playLock()) { renderLock(); return; }
   const c = currentStats();
   $("#build-err").textContent = "";
   if (!c.ready) { $("#build-err").textContent = "Cochez au moins une issue pour chaque match."; return; }
@@ -2657,6 +2693,7 @@ function renderResults() {
   renderAutoNote();
   renderResLines();
   renderVerdict();
+  renderLock();
 }
 function renderAutoNote() {
   const el = $("#res-auto"); if (!el) return;
@@ -2888,6 +2925,7 @@ function renderPerso() {
 }
 
 function proposeGrid() {
+  if (playLock()) { renderLock(); return; }
   const F = PF.FORMULAS[S.formula];
   const budget = Math.max(1, Math.min(100000, Math.floor(+S.helper.budget) || 1));
   const probs = S.matches.map(probsOf);
@@ -3036,6 +3074,7 @@ function mergeOfficial() {
   renderOfficial();
   if (!S.officialId) { const g = findOfficialFor(); if (g) { S.officialId = g.id; saveDraft(); } }
   applyOfficialResults(true);
+  renderLock();
 }
 // Résultats officiels d'une grille : 0 = 1, 1 = N, 2 = 2, -1 = annulé, null = pas encore connu.
 const RES_CODE = { "1": 0, "N": 1, "2": 2, "A": -1 };
@@ -3114,7 +3153,7 @@ document.addEventListener("click", async (ev) => {
     const i = +t.dataset.r, v = +t.dataset.v; S.results[i] = S.results[i] === v ? null : v;
     t.parentElement.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", S.results[i] === +b.dataset.v));
     const sc = t.closest(".res-row") && t.closest(".res-row").querySelector(".res-sc"); if (sc) { const s = resScore(i); sc.textContent = s ? " · " + s : ""; }
-    renderResLines(); renderVerdict(); saveDraft(); return;
+    renderResLines(); renderVerdict(); renderLock(); saveDraft(); return;
   }
   if (t.dataset.open) { openItem(t.dataset.open); return; }
   if (t.dataset.official) { loadOfficial(t.dataset.official); return; }
