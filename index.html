@@ -74,6 +74,8 @@ header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 
 .box{min-height:54px;border:2px solid var(--ink);border-radius:8px;background:var(--paper);cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:0 10px;gap:6px}
 .box b{font-size:20px}.box .p{font-size:14px;color:var(--mute)}
 .box[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}.box[aria-pressed=true] .p{color:#fff}
+.box.res{outline:3px solid var(--good);outline-offset:2px}.box .rtag{display:none;font-style:normal;font-size:16px;color:var(--good);margin-left:5px}
+.box.res .rtag{display:inline}.box.res[aria-pressed=true] .rtag{color:#fff}
 .box .p.est{font-style:italic}
 .odd{min-height:40px;width:100%;border:1px solid var(--line);border-radius:8px;background:var(--soft);text-align:center;font-size:16px}
 .odd:invalid,.odd.bad{border-color:var(--accent)}
@@ -2201,7 +2203,7 @@ function renderMatches() {
   <div class="m" data-i="${i}">
     <div class="no">${i + 1}</div>
     <input class="lbl" data-i="${i}" value="${esc(m.label)}" placeholder="Match ${i + 1} (équipes, facultatif)" aria-label="Match ${i + 1}" maxlength="60">
-    ${[0, 1, 2].map((k) => `<button type="button" class="box" data-i="${i}" data-k="${k}" aria-pressed="${m.choices.includes(k)}" aria-label="Match ${i + 1}, ${SYM[k]}"><b>${SYM[k]}</b><span class="p"></span></button>`).join("")}
+    ${[0, 1, 2].map((k) => `<button type="button" class="box" data-i="${i}" data-k="${k}" aria-pressed="${m.choices.includes(k)}" aria-label="Match ${i + 1}, ${SYM[k]}"><b>${SYM[k]}<i class="rtag" aria-hidden="true">✓</i></b><span class="p"></span></button>`).join("")}
     ${[0, 1, 2].map((k) => `<input class="odd" data-i="${i}" data-k="${k}" inputmode="decimal" autocomplete="off" value="${esc(m.odds[k])}" placeholder="cote ${SYM[k]}" aria-label="Cote ${SYM[k]} du match ${i + 1}">`).join("")}
     <p class="info">${[m.kick ? `<b>${esc(m.kick)}</b>` : "", m.crowd ? `Joueurs FDJ : ${m.crowd.map((x) => Math.round(x) + NB + "%").join(" · ")}` : "", m.src ? `cotes : ${esc(m.src)}` : ""].filter(Boolean).join(" · ")} <button type="button" class="fiche-b" data-fiche="${i}">Fiche du match</button></p>
     <p class="res-line" data-resline="${i}" hidden></p>
@@ -2222,6 +2224,12 @@ function renderResLines() {
   S.matches.forEach((m, i) => {
     const el = document.querySelector(`.res-line[data-resline="${i}"]`); if (!el) return;
     const v = S.results[i];
+    // La case du résultat : cadre vert et ✓ (distincts des pronostics cochés, qui restent ceux du joueur).
+    el.closest(".m").querySelectorAll(".box").forEach((b) => {
+      const k = +b.dataset.k, on = v === k;
+      b.classList.toggle("res", on);
+      b.setAttribute("aria-label", `Match ${i + 1}, ${SYM[k]}${on ? ", résultat du match" : ""}`);
+    });
     if (v !== 0 && v !== 1 && v !== 2 && v !== -1) { el.hidden = true; el.innerHTML = ""; return; }
     el.hidden = false;
     if (v === -1) { el.innerHTML = "Match annulé ou reporté : <b>compté juste pour tous</b>."; return; }
