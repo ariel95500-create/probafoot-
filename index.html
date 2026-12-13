@@ -2185,9 +2185,10 @@ function loadDraft() {
   S.officialId = typeof src.officialId === "string" ? src.officialId : null;
   if (src.gains) S.gains = { pactole: Number.isFinite(src.gains.pactole) ? src.gains.pactole : null, stakes: Number.isFinite(src.gains.stakes) ? src.gains.stakes : null };
   fitMatches();
+  if (src.systeme) { restoreSystem(src.systeme); if (S.system && typeof src.systeme.sig === "string") S.sig = src.systeme.sig; }
 }
 let draftTimer = 0;
-const saveDraft = () => { clearTimeout(draftTimer); draftTimer = setTimeout(() => store.set("probafoot.brouillon.v1", { formula: S.formula, name: S.name, example: S.example, matches: S.matches, results: S.results, reduce: S.reduce, helper: S.helper, source: S.source, pactole: S.pactole, gains: S.gains, fdj: S.fdj, officialId: S.officialId }), 300); };
+const saveDraft = () => { clearTimeout(draftTimer); draftTimer = setTimeout(() => store.set("probafoot.brouillon.v1", { formula: S.formula, name: S.name, example: S.example, matches: S.matches, results: S.results, reduce: S.reduce, helper: S.helper, source: S.source, pactole: S.pactole, gains: S.gains, fdj: S.fdj, officialId: S.officialId, systeme: systemFollowed() ? { ...systemRecord(), sig: S.sig } : null }), 300); };
 
 function fitMatches() {
   const n = PF.FORMULAS[S.formula].n;
@@ -2200,6 +2201,39 @@ function fitMatches() {
 function probsOf(m) { const o = m.odds.map(num); return PF.probsFromOdds(o) || PF.DEFAULT_PROBS.slice(); }
 const hasOdds = (m) => PF.validOdds(m.odds.map(num));
 const sig = () => JSON.stringify([S.formula, S.matches.map((m) => [m.odds.map(num), m.choices.slice().sort()])]);
+// Cases cochées seules : un nouveau relevé de cotes ne change pas les grilles jouées d'un système.
+const csig = () => JSON.stringify([S.formula, S.matches.map((m) => m.choices.slice().sort())]);
+// Le système construit sur les cases cochées actuelles : c'est lui que suivent « Le direct », la fiche et l'enregistrement.
+const systemFollowed = () => !!(S.system && S.csig === csig());
+// Bandeau « à reconstruire » : cases changées depuis le système, ou cotes changées tant que la grille se joue encore.
+const systemStale = () => !!S.system && (S.csig !== csig() || (S.sig !== sig() && !playLock()));
+const staleText = () => (S.csig !== csig()
+  ? (playLock() ? "Vos cases cochées ont changé depuis ce système : « Le direct » suit vos cases cochées, plus ce système." : "Vos choix ont changé depuis : reconstruisez le système avant de jouer.")
+  : "Les cotes ont changé depuis : reconstruisez le système avant de jouer.");
+// Système en cours au format compact des grilles enregistrées (aussi gardé dans le brouillon).
+function systemRecord() {
+  const s = S.system;
+  return { g: s.guarantee, m: s.mode, t: s.target, b: s.budget, p: !!s.pond, meth: s.method, grilles: s.grids.map((g) => g.map((x) => SYM[x]).join("")).join(";"), ...(s.opt ? { o: { goal: s.opt.objective, loss: s.opt.maxLoss, min: s.opt.target } } : {}), ...(s.filters ? { f: s.filters } : {}), ...(s.recovered ? { re: 1 } : {}) };
+}
+// Recrée un système enregistré (Mes grilles ou brouillon) : grilles relues, vérifiées, réglages repris.
+function restoreSystem(x) {
+  S.system = null;
+  if (!x || typeof x.grilles !== "string") return;
+  try {
+    const grids = x.grilles.split(";").map((s) => [...s].map((ch) => SYM.indexOf(ch)));
+    const matches = S.matches.map((m) => ({ probs: probsOf(m), choices: m.choices.slice() }));
+    S.system = PF.assembleSystem(PF.FORMULAS[S.formula], matches, grids, { guarantee: x.g, mode: x.m, target: x.t, budget: x.b, method: x.meth || "grilles enregistrées", filters: x.f || null });
+    S.reduce.filters = x.f || { counts: [[null, null], [null, null], [null, null]], surprises: [null, null] };
+    S.system.pond = !!x.p; S.sig = sig(); S.csig = csig();
+    if (x.re) S.system.recovered = true;
+    if (x.m === "optimise") {
+      const o = x.o || {}, F = PF.FORMULAS[S.formula];
+      const info = PF.optimizedInfo(F, matches.map((m) => m.probs), matches.map((m) => m.choices.slice().sort()), S.matches.map((m) => m.crowd), grids, { ...gainAssumptions(), filters: x.f || null });
+      S.system.opt = { ...info, objective: GOAL_NAMES[o.goal] ? o.goal : "rang1", maxLoss: o.loss != null ? o.loss : 0.25, target: o.min, budget: x.b || grids.length, method: x.meth || "grilles enregistrées", fewer: grids.length < (x.b || grids.length) };
+      Object.assign(S.reduce, { kind: "optimise", goal: S.system.opt.objective, loss: Math.round(100 * S.system.opt.maxLoss), minGain: o.min || S.reduce.minGain, budget: x.b || S.reduce.budget });
+    } else Object.assign(S.reduce, { kind: "garantie", g: x.g, part: x.m === "complet" ? "100" : x.m === "budget" ? "budget" : String(Math.round(100 * x.t)), pond: !!x.p, budget: x.b || S.reduce.budget });
+  } catch (e) { S.system = null; }
+}
 
 // ---------------------------------------------------------------- bulletin
 function renderFormulas() {
@@ -2463,8 +2497,8 @@ function renderReduce() {
 let libReady = false;
 function setBuildButton(busy) {
   const b = $("#build");
-  b.disabled = !libReady || busy || !!playLock();
-  b.textContent = !libReady ? "Chargement de la bibliothèque…" : busy ? "Calcul en cours…" : "Construire le système";
+  b.disabled = !libReady || busy;
+  b.textContent = !libReady ? "Chargement de la bibliothèque…" : busy ? "Calcul en cours…" : playLock() ? "Retrouver mon système joué" : "Construire le système";
 }
 // Grille close à la FDJ, ou résultats déjà connus : comme à la FDJ après la clôture, on ne prépare plus de jeu
 // (ni grille conseillée, ni système, ni recopie) ; on peut toujours cocher le jeu joué pour le suivre dans « Le direct ».
@@ -2477,25 +2511,25 @@ function playLock() {
 const LOCK_TEXT = {
   cloturee: {
     aide: "Grille clôturée : comme à la FDJ, elle ne se joue plus, donc l'aide ne propose plus de grille. Cochez le jeu que vous aviez joué : « Le direct » le suit avec les résultats.",
-    reduire: "Grille clôturée : plus de système à construire. Un système joué se retrouve dans « Mes grilles » s'il y a été enregistré avant la clôture.",
+    reduire: "Grille clôturée : on ne prépare plus de nouveau système. Si vous avez joué un système construit ici, retrouvez-le avec les mêmes cases et les mêmes réglages pour le suivre dans « Le direct », puis comparez ses grilles avec celles validées à la FDJ.",
   },
   resultats: {
     aide: "Des résultats sont déjà connus : l'aide ne propose pas de grille sur des matchs joués. Pour en préparer une, chargez une grille ouverte ou effacez les résultats dans « Le direct ».",
-    reduire: "Des résultats sont déjà connus : pas de système à construire sur des matchs joués. Chargez une grille ouverte ou effacez les résultats dans « Le direct ».",
+    reduire: "Des résultats sont déjà connus : pas de nouveau système sur des matchs joués. Si vous avez joué un système construit ici, retrouvez-le avec les mêmes cases et les mêmes réglages pour le suivre dans « Le direct ».",
   },
 };
 function renderLock() {
   const lock = playLock();
   $("#h-lock").hidden = $("#r-lock").hidden = !lock;
-  $("#h-body").hidden = $("#r-body").hidden = !!lock;
+  $("#h-body").hidden = !!lock;
   if (lock) { $("#h-lock").textContent = LOCK_TEXT[lock].aide; $("#r-lock").textContent = LOCK_TEXT[lock].reduire; }
   $("#b-recopy").hidden = !!lock;
-  if (lock && !S.system) $("#sys-body").innerHTML = `<p class="empty" data-lock="1">${lock === "cloturee" ? "Grille clôturée : pas de nouveau système. Pour suivre un système joué, ouvrez-le depuis « Mes grilles »." : "Des résultats sont connus : pas de nouveau système sur des matchs joués."}</p>`;
+  $("#t-systeme").textContent = lock ? "Système joué" : "Système à jouer";
+  if (lock && !S.system) $("#sys-body").innerHTML = `<p class="empty" data-lock="1">${lock === "cloturee" ? "Grille clôturée : pas de nouveau système. Pour suivre un système joué, retrouvez-le dans « Réduire la mise » ou ouvrez-le depuis « Mes grilles »." : "Des résultats sont connus : pas de nouveau système sur des matchs joués."}</p>`;
   else if (!lock && $("#sys-body [data-lock]")) $("#sys-body").innerHTML = `<p class="empty">Cochez des doubles ou des triples, choisissez une méthode puis « Construire le système ». Les grilles à jouer s'afficheront ici, vérifiées une à une.</p>`;
   setBuildButton(false);
 }
 function buildNow() {
-  if (playLock()) { renderLock(); return; }
   const c = currentStats();
   $("#build-err").textContent = "";
   if (!c.ready) { $("#build-err").textContent = "Cochez au moins une issue pour chaque match."; return; }
@@ -2509,8 +2543,9 @@ function buildNow() {
       const matches = S.matches.map((m) => ({ probs: probsOf(m), choices: m.choices.slice() }));
       S.system = PF.buildSystem(c.F, matches, opt);
       S.system.pond = S.reduce.pond;
-      S.sig = sig(); S.savedId = null;
-      renderSystem(); renderResults();
+      S.system.recovered = !!playLock();
+      S.sig = sig(); S.csig = csig(); if (!S.system.recovered) S.savedId = null;
+      renderSystem(); renderResults(); saveDraft();
       $("#systeme").scrollIntoView();
     } catch (e) { $("#build-err").textContent = e.message || String(e); }
     setBuildButton(false);
@@ -2531,8 +2566,9 @@ function buildOptimizedNow(c) {
       else if (r.impossible) $("#build-err").innerHTML = `Aucune combinaison de vos choix${activeFilters() ? " qui passe vos filtres" : ""} n'atteint ${money(target)} au ${n}/${n} avec ces hypothèses : au mieux environ <b>${money(r.maxGain)}</b>. Visez un montant plus bas, ou cochez des issues moins jouées.`;
       else {
         S.system = r; S.system.pond = true;
-        S.sig = sig(); S.savedId = null;
-        renderSystem(); renderResults();
+        S.system.recovered = !!playLock();
+        S.sig = sig(); S.csig = csig(); if (!S.system.recovered) S.savedId = null;
+        renderSystem(); renderResults(); saveDraft();
         $("#systeme").scrollIntoView();
       }
     } catch (e) { $("#build-err").textContent = e.message || String(e); }
@@ -2646,9 +2682,11 @@ function renderSystem() {
   const F = sys.formula, G = sys.grids.length, full = sys.full.nGrids, saving = 1 - G / full;
   const ranks = PF.ranksOf(F, S.matches.length);
   const cols = [["Ce système", sys.stats], ["Grille complète", sys.full], ["Favoris", sys.fav]];
-  const stale = S.sig !== sig();
+  const stale = systemStale();
+  const sameAgain = sys.mode === "complet" || sys.mode === "combinatoire";
   body.innerHTML = `
-    <p class="stale" id="stale" ${stale ? "" : "hidden"}>Vos choix ou vos cotes ont changé depuis : reconstruisez le système avant de jouer.</p>
+    <p class="stale" id="stale" ${stale ? "" : "hidden"}>${esc(staleText())}</p>
+    ${sys.recovered ? `<p class="lock-note" style="margin-bottom:14px">Système retrouvé pour le suivre dans « Le direct » : vérifiez que ces grilles sont bien celles que vous avez validées à la FDJ. ${sameAgain ? "Avec les mêmes cases et la même garantie, la page refait exactement le même système." : "Avec cette méthode, les grilles dépendent des cotes : si elles ont changé depuis votre jeu, certaines peuvent différer."}</p>` : ""}
     <h3>${esc(F.name)} — ${esc(sysTitle(sys))}</h3>
     <p class="lead">${plural(G, "grille simple", "grilles simples")}, ${eur(G)}, au lieu de ${fint(full)} (${eur(full)}) pour la grille multiple complète${saving > 0 ? ` : ${Math.round(100 * saving)}${NB}% de mise en moins` : ""}.</p>
     ${sys.mode === "optimise" ? `<p>${esc(optText(sys))}</p>${sys.opt.known ? `<p>${optGainText(sys)}</p>` : ""}${sys.filterInfo ? `<p>${filterText(sys)}</p>` : ""}<p class="small mute">${optVerifyText(sys)}</p>` : `<p>${esc(guaranteeText(sys))}</p>${sys.filterInfo ? `<p>${filterText(sys)}</p>` : ""}
@@ -2709,8 +2747,8 @@ function renderVerdict() {
   const live = $("#live"), out = $("#res-out"), bar = $("#live-bar"), F = PF.FORMULAS[S.formula], n = S.matches.length;
   const known = S.results.filter((r) => r !== null).length;
   let play, label;
-  if (S.system && S.sig === sig()) { play = { grids: S.system.grids }; label = `votre système (${plural(S.system.grids.length, "grille", "grilles")})`; }
-  else if (S.matches.every((m) => m.choices.length)) { play = { choices: S.matches.map((m) => m.choices.slice()) }; label = "votre grille"; }
+  if (systemFollowed()) { play = { grids: S.system.grids }; label = `votre système (${plural(S.system.grids.length, "grille", "grilles")})`; }
+  else if (S.matches.every((m) => m.choices.length)) { const nc = S.matches.reduce((t, m) => t * m.choices.length, 1); play = { choices: S.matches.map((m) => m.choices.slice()) }; label = nc > 1 ? `votre grille (${plural(nc, "combinaison", "combinaisons")})` : "votre grille"; }
   else { live.innerHTML = `<p class="small">Cochez votre grille (au moins une issue par match) pour suivre vos chances en direct.</p>`; out.innerHTML = ""; bar.hidden = true; return; }
   const probs = S.matches.map(probsOf);
   const L = PF.liveStatus(F, probs, S.matches.map((m) => m.crowd), play, S.results, gainAssumptions());
@@ -2723,7 +2761,7 @@ function renderVerdict() {
     live.innerHTML = `<p class="live-head">Rien n'est encore joué.</p><p>Au coup d'envoi, ${esc(label)} a ${ch(p1)} de faire ${full}, et ${pct(pa)} de chances d'atteindre au moins un rang.</p>`;
     out.innerHTML = ""; bar.hidden = true; return;
   }
-  const head = `<p class="live-head"><b>${plural(L.done, "match joué", "matchs joués")} sur ${n}</b>${L.cancelled ? ` (dont ${plural(L.cancelled, "annulé", "annulés")})` : ""}${L.remaining ? ` · ${L.remaining} à jouer` : ""}</p>`;
+  const head = `<p class="live-head"><b>${plural(L.done, "match joué", "matchs joués")} sur ${n}</b>${L.cancelled ? ` (dont ${plural(L.cancelled, "annulé", "annulés")})` : ""}${L.remaining ? ` · ${L.remaining} à jouer` : ""} · suivi : ${esc(label)}</p>`;
   if (L.remaining) {
     const status = L.rankNow === 1 ? `Sans faute pour l'instant : le <b>${full}</b> est encore possible pour ${esc(label)}.`
       : L.rankNow ? `${plural(L.errNow, "erreur", "erreurs")} : le ${full} n'est plus possible, le <b>${n - L.errNow}/${n}</b> (rang ${L.rankNow}) l'est encore.`
@@ -2758,13 +2796,13 @@ function itemFromState() {
   return { nom: S.name || `${F.name} du ${today()}`, cree: stamp(), formule: S.formula,
     matchs: S.matches.map((m) => ({ l: m.label, c: m.odds, k: m.choices.slice().sort(), r: m.crowd, h: m.kick, s: m.src, n: m.note || "", hi: m.hist || [] })),
     source: S.source,
-    systeme: S.system && S.sig === sig() ? { g: S.system.guarantee, m: S.system.mode, t: S.system.target, b: S.system.budget, p: !!S.system.pond, meth: S.system.method, grilles: S.system.grids.map((g) => g.map((x) => SYM[x]).join("")).join(";"), ...(S.system.opt ? { o: { goal: S.system.opt.objective, loss: S.system.opt.maxLoss, min: S.system.opt.target } } : {}), ...(S.system.filters ? { f: S.system.filters } : {}) } : null,
+    systeme: systemFollowed() ? systemRecord() : null,
     pactole: S.pactole, gains: S.gains, lien_fdj: S.fdj,
     resultats: S.results.slice(), officiel: S.officialId || null };
 }
 async function saveCurrent() {
   const say = (t) => { $("#save-msg").textContent = t; const c = $("#copy-msg"); if (c) c.textContent = t; };
-  if (S.system && S.sig !== sig()) { say("Reconstruisez d'abord le système : vos choix ont changé."); return; }
+  if (S.system && !systemFollowed()) { say("Reconstruisez d'abord le système : vos choix ont changé."); return; }
   const item = itemFromState(), id = S.savedId || "g" + Date.now().toString(36);
   if (Saved.col) {
     try { await Saved.col.doc(id).set(item); S.savedId = id; say("Enregistrée dans Mes grilles."); return; }
@@ -2799,22 +2837,7 @@ function openItem(id) {
   fitMatches();
   if (!S.officialId) S.officialId = (findOfficialFor() || {}).id || null;
   applyOfficialResults(false);
-  S.system = null;
-  if (x.systeme) {
-    try {
-      const grids = x.systeme.grilles.split(";").map((s) => [...s].map((ch) => SYM.indexOf(ch)));
-      const matches = S.matches.map((m) => ({ probs: probsOf(m), choices: m.choices.slice() }));
-      S.system = PF.assembleSystem(PF.FORMULAS[S.formula], matches, grids, { guarantee: x.systeme.g, mode: x.systeme.m, target: x.systeme.t, budget: x.systeme.b, method: x.systeme.meth || "grilles enregistrées", filters: x.systeme.f || null });
-      S.reduce.filters = x.systeme.f || { counts: [[null, null], [null, null], [null, null]], surprises: [null, null] };
-      S.system.pond = !!x.systeme.p; S.sig = sig();
-      if (x.systeme.m === "optimise") {
-        const o = x.systeme.o || {}, F = PF.FORMULAS[S.formula];
-        const info = PF.optimizedInfo(F, matches.map((m) => m.probs), matches.map((m) => m.choices.slice().sort()), S.matches.map((m) => m.crowd), grids, { ...gainAssumptions(), filters: x.systeme.f || null });
-        S.system.opt = { ...info, objective: GOAL_NAMES[o.goal] ? o.goal : "rang1", maxLoss: o.loss != null ? o.loss : 0.25, target: o.min, budget: x.systeme.b || grids.length, method: x.systeme.meth || "grilles enregistrées", fewer: grids.length < (x.systeme.b || grids.length) };
-        Object.assign(S.reduce, { kind: "optimise", goal: S.system.opt.objective, loss: Math.round(100 * S.system.opt.maxLoss), minGain: o.min || S.reduce.minGain, budget: x.systeme.b || S.reduce.budget });
-      } else Object.assign(S.reduce, { kind: "garantie", g: x.systeme.g, part: x.systeme.m === "complet" ? "100" : x.systeme.m === "budget" ? "budget" : String(Math.round(100 * x.systeme.t)), pond: !!x.systeme.p, budget: x.systeme.b || S.reduce.budget });
-    } catch (e) { S.system = null; }
-  }
+  restoreSystem(x.systeme);
   S.savedId = x.id;
   renderAll();
   if (!S.system) $("#sys-body").innerHTML = `<p class="empty">Grille enregistrée sans système réduit.</p>`;
@@ -3119,7 +3142,7 @@ async function connectOfficial(db) {
 }
 
 // ---------------------------------------------------------------- événements
-function markStale() { const b = $("#stale"); if (b) b.hidden = !S.system || S.sig === sig(); }
+function markStale() { const b = $("#stale"); if (b) { b.hidden = !systemStale(); b.textContent = staleText(); } }
 function changed(redrawRows) {
   S.example = false;
   if (redrawRows) renderMatches(); else refreshMatches();
@@ -3350,7 +3373,7 @@ function openFiche(i) {
   if (m.choices.length) {
     const q = m.choices.reduce((a, k) => a + p[k], 0);
     let line = `Dans votre grille : ${m.choices.map((k) => SYM[k]).join("")}${m.choices.length === 2 ? " (double)" : m.choices.length === 3 ? " (triple)" : ""} ; ce match passe dans <b>${pct(q)}</b> des cas.`;
-    if (S.system && S.sig === sig() && m.choices.length > 1) {
+    if (systemFollowed() && m.choices.length > 1) {
       const c = [0, 0, 0];
       for (const g of S.system.grids) c[g[i]]++;
       line += ` Votre système joue ${m.choices.map((k) => `${SYM[k]} dans ${plural(c[k], "grille", "grilles")}`).join(", ")}.`;
