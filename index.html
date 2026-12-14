@@ -211,6 +211,14 @@ table.gains td{font-size:15px}.rng{display:block;font-size:12px;color:var(--mute
 .fm-bar span.track{height:10px;border-radius:5px;background:var(--soft);overflow:hidden;display:block}.fm-bar span.fill{display:block;height:100%;border-radius:5px}
 .fm-p{background:var(--ink)}.fm-r{background:var(--mute)}.fm-bar b{text-align:right;font-weight:600}
 .fm-notes{margin:14px 0 0;padding-left:18px}.fm-notes li{margin:8px 0}
+.fm-st{margin:18px 0 0;border-top:2px solid var(--ink);padding-top:10px}.fm-st h3{margin:0 0 2px;font-size:16px}
+.fm-tab{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px;table-layout:fixed}.fm-tab th,.fm-tab td{padding:8px 4px;border-top:1px solid var(--line);vertical-align:top;text-align:left;overflow-wrap:anywhere}
+.fm-tab thead th{border-top:0;font-size:13px;color:var(--mute);font-weight:600}.fm-tab th[scope=row]{width:31%;font-weight:600;color:var(--mute);font-size:13px}
+.fm-tab td b{font-weight:700}.fm-tab .sub{display:block;font-size:12px;color:var(--mute);margin-top:1px}
+.fm-f{display:flex;gap:2px;flex-wrap:wrap}.fm-f i{font-style:normal;display:inline-grid;place-items:center;width:19px;height:20px;border-radius:5px;font-size:12px;font-weight:700;color:#fff}
+.fm-f .V{background:var(--good)}.fm-f .N{background:light-dark(#68625b,#6f675f)}.fm-f .D{background:var(--accent)}
+.fm-dyn{display:block;height:6px;border-radius:3px;background:var(--soft);margin-top:4px;overflow:hidden}.fm-dyn span{display:block;height:100%;background:var(--ink)}
+.fm-st details{margin-top:8px;font-size:13px}.fm-st summary{cursor:pointer;padding:9px 0}.fm-st details ul{margin:4px 0 0;padding-left:18px}
 .rc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.rc-head h2{margin:0;font-size:20px}
 .rc-fdj{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 4px}
 .rc-list{list-style:none;margin:12px 0;padding:0}
@@ -3535,6 +3543,7 @@ function mergeOfficial() {
     const other = keep === g ? old : g;
     // Les résultats les plus récents l'emportent, quelle que soit la source des cotes.
     if (other && Array.isArray(other.resultats) && String(other.resultats_maj || "") > String(keep.resultats_maj || "")) keep = { ...keep, resultats: other.resultats, resultats_maj: other.resultats_maj };
+    if (other && Array.isArray(other.fiches) && String(other.fiches_maj || "") > String(keep.fiches_maj || "")) keep = { ...keep, fiches: other.fiches, fiches_maj: other.fiches_maj, fiches_sources: other.fiches_sources };
     byId.set(g.id, keep);
   }
   S.official = [...byId.values()].sort((a, b) => String(a.cloture).localeCompare(String(b.cloture)));
@@ -3805,10 +3814,84 @@ const RC = { kind: "bulletin", i: 0, key: "", done: new Set() };
 // ---------------------------------------------------------------- fiche d'un match
 const pts = (x) => `${x > 0 ? "+" : ""}${Math.round(100 * x)}${NB}point${Math.abs(Math.round(100 * x)) > 1 ? "s" : ""}`;
 const shortDate = (t) => new Date(t).toLocaleString("fr-FR", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+// Statistiques des équipes (champ « fiches » de la grille FDJ, une entrée par match) :
+// { eq: "Dom|Ext", comp, nb (équipes du championnat), nuls_ligue (% de nuls du championnat),
+//   d / e: { gen: [rang, j, g, n, p, bp, bc], loc: [même chose à domicile pour d, à l'extérieur pour e],
+//            forme: [[date ISO, adversaire, "D" ou "E", "buts pour-buts contre"], …] du plus ancien au plus récent, ch: championnat si différent } }
+const row7 = (x) => (Array.isArray(x) && x.length === 7 && x.every((v) => Number.isFinite(+v) && +v >= 0) && +x[1] > 0 ? x.map(Number) : null);
+function teamStats(t) {
+  if (!t || typeof t !== "object") return null;
+  const forme = (Array.isArray(t.forme) ? t.forme : []).map((f) => {
+    if (!Array.isArray(f) || f.length < 4) return null;
+    const s = String(f[3]).match(/^(\d+)\s*-\s*(\d+)$/);
+    if (!s) return null;
+    const a = +s[1], b = +s[2];
+    return { dt: String(f[0] || ""), adv: String(f[1] || ""), lieu: f[2] === "D" ? "D" : "E", s: `${a}-${b}`, r: a > b ? "V" : a === b ? "N" : "D", pts: a > b ? 3 : a === b ? 1 : 0 };
+  }).filter(Boolean).slice(-5);
+  const out = { gen: row7(t.gen), loc: row7(t.loc), forme, ch: t.ch ? String(t.ch) : "" };
+  return out.gen || out.loc || forme.length ? out : null;
+}
+function ficheOf(i) {
+  const g = currentOfficial();
+  if (!g || !Array.isArray(g.fiches)) return null;
+  const f = g.fiches[i], m = g.matchs[i];
+  if (!f || typeof f !== "object" || !m || f.eq !== `${String(m.d || "")}|${String(m.e || "")}`) return null;
+  if (S.matches[i].label !== `${String(m.d || "")} – ${String(m.e || "")}`) return null;
+  const d = teamStats(f.d), e = teamStats(f.e);
+  if (!d && !e) return null;
+  return { d, e, comp: f.comp ? String(f.comp) : "", nb: +f.nb > 0 ? +f.nb : null, nulsLigue: Number.isFinite(+f.nuls_ligue) && f.nuls_ligue !== null && f.nuls_ligue !== "" ? +f.nuls_ligue : null, maj: String(g.fiches_maj || ""), src: String(g.fiches_sources || ""), names: [String(m.d || ""), String(m.e || "")] };
+}
+// Forme : moyenne simple des points. Dynamique : mêmes points pondérés 1, 2, 3, 4, 5 du plus ancien au plus récent,
+// donc un match récent pèse plus. Tendance = dynamique − forme.
+function formeCalc(f) {
+  if (!f.length) return null;
+  const avg = f.reduce((a, x) => a + x.pts, 0) / f.length;
+  let sw = 0, sp = 0;
+  f.forEach((x, k) => { sw += k + 1; sp += (k + 1) * x.pts; });
+  const dyn = sp / sw, tr = dyn - avg;
+  return { avg, dyn, tr, pts: f.reduce((a, x) => a + x.pts, 0), word: tr >= 0.3 ? "en hausse" : tr <= -0.3 ? "en baisse" : "stable", arrow: tr >= 0.3 ? "↗" : tr <= -0.3 ? "↘" : "→" };
+}
+const dec = (x, n = 2) => x.toFixed(n).replace(".", ",");
+const rk = (r) => `${r}${r === 1 ? "er" : "e"}`;
+const dshort = (s) => { const t = Date.parse(s); return isNaN(t) ? "" : new Date(t).toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" }); };
+function ficheStatsHtml(X) {
+  const T = [X.d, X.e], nm = X.names, notes = [];
+  const fc = T.map((t) => (t ? formeCalc(t.forme) : null));
+  const cell = (k, fn) => `<td>${T[k] ? fn(T[k], k) || "–" : "–"}</td>`;
+  const row = (label, fn) => `<tr><th scope="row">${label}</th>${cell(0, fn)}${cell(1, fn)}</tr>`;
+  const wdl = (x) => `${x[2]}${NB}V · ${x[3]}${NB}N · ${x[4]}${NB}D`;
+  const rows = [
+    row("Classement général", (t) => t.gen ? `<b>${rk(t.gen[0])}</b>${X.nb && !t.ch ? `<span class="sub">sur ${X.nb}</span>` : ""}<span class="sub">${3 * t.gen[2] + t.gen[3]}${NB}pts en ${t.gen[1]}${NB}matchs${t.ch ? ` (${esc(t.ch)})` : ""}</span>` : ""),
+    row("Classement dom. / ext.", (t, k) => t.loc ? `<b>${rk(t.loc[0])} ${k === 0 ? "à dom." : "à l'ext."}</b><span class="sub">${dec((3 * t.loc[2] + t.loc[3]) / t.loc[1])}${NB}pts/match</span><span class="sub">${wdl(t.loc)}</span>` : ""),
+    row("Buts par match (dom. / ext.)", (t) => t.loc ? `<b>${dec(t.loc[5] / t.loc[1], 1)}</b> marqués<span class="sub">${dec(t.loc[6] / t.loc[1], 1)} encaissés</span>` : ""),
+    row(`Forme<span class="sub">5 derniers, le plus récent à droite</span>`, (t, k) => fc[k] ? `<span class="fm-f" aria-label="${esc(t.forme.map((x) => ({ V: "victoire", N: "nul", D: "défaite" })[x.r]).join(", "))}, du plus ancien au plus récent">${t.forme.map((x) => `<i class="${x.r}" title="${esc(`${dshort(x.dt)} ${x.lieu === "D" ? "contre" : "à"} ${x.adv} : ${x.s}`)}">${x.r}</i>`).join("")}</span><span class="sub"><b>${dec(fc[k].avg)}</b>${NB}pts/match</span>` : ""),
+    row(`Dynamique<span class="sub">derniers matchs comptant plus</span>`, (t, k) => fc[k] ? `<b>${dec(fc[k].dyn)}</b>${NB}pts/match<span class="sub">${fc[k].arrow} ${fc[k].word}</span><span class="fm-dyn" aria-hidden="true"><span style="width:${(100 * fc[k].dyn / 3).toFixed(0)}%"></span></span>` : ""),
+    row("Matchs nuls", (t, k) => t.gen ? `<b>${pct(t.gen[3] / t.gen[1])}</b><span class="sub">${t.gen[3]} sur ${t.gen[1]}</span>${t.loc ? `<span class="sub">${k === 0 ? "à dom." : "à l'ext."} : ${pct(t.loc[3] / t.loc[1])}</span>` : ""}` : ""),
+  ].join("");
+  const det = T.map((t, k) => t && t.forme.length ? `<li><b>${esc(nm[k])}</b> : ${t.forme.slice().reverse().map((x) => `${dshort(x.dt)} ${x.lieu === "D" ? "contre" : "à"} ${esc(x.adv)} ${x.s} (${x.r})`).join(" · ")}</li>` : "").join("");
+  // Lecture rapide
+  if (fc[0] && fc[1]) {
+    const gap = fc[0].dyn - fc[1].dyn;
+    notes.push(Math.abs(gap) >= 0.5 ? `Dynamique : avantage <b>${esc(nm[gap > 0 ? 0 : 1])}</b> (${dec(Math.max(fc[0].dyn, fc[1].dyn))} contre ${dec(Math.min(fc[0].dyn, fc[1].dyn))} point par match, les derniers matchs comptant le plus).` : `Dynamiques proches (${dec(fc[0].dyn)} et ${dec(fc[1].dyn)} point par match).`);
+    T.forEach((t, k) => { if (fc[k] && fc[k].word !== "stable" && Math.abs(fc[k].dyn - fc[k].avg) >= 0.5) notes.push(`${esc(nm[k])} ${fc[k].word === "en hausse" ? "va mieux" : "va moins bien"} qu'il y a quelques semaines : ${dec(fc[k].avg)} point par match sur 5 matchs, ${dec(fc[k].dyn)} en donnant plus de poids aux derniers.`); });
+  }
+  if (X.d && X.d.loc && X.e && X.e.loc) notes.push(`${esc(nm[0])} prend ${dec((3 * X.d.loc[2] + X.d.loc[3]) / X.d.loc[1])} point par match chez lui (${rk(X.d.loc[0])} à domicile), ${esc(nm[1])} ${dec((3 * X.e.loc[2] + X.e.loc[3]) / X.e.loc[1])} en déplacement (${rk(X.e.loc[0])} à l'extérieur).`);
+  if (X.d && X.d.gen && X.e && X.e.gen) {
+    const n = (X.d.gen[3] / X.d.gen[1] + X.e.gen[3] / X.e.gen[1]) / 2;
+    notes.push(`Nuls : ${pct(n)} en moyenne pour ces deux équipes${X.nulsLigue != null ? `, contre ${Math.round(X.nulsLigue)}${NB}% ${X.comp ? "en " + esc(X.comp) : "dans le championnat"}` : ""}.`);
+  }
+  const head = `<thead><tr><th scope="col">Critère</th><th scope="col">${esc(nm[0])}</th><th scope="col">${esc(nm[1])}</th></tr></thead>`;
+  return `<section class="fm-st" aria-labelledby="fm-st-h"><h3 id="fm-st-h">Les deux équipes</h3>
+    <p class="small mute">${[X.comp ? esc(X.comp) : "", X.maj ? "statistiques du " + esc(shortDate(X.maj)) : ""].filter(Boolean).join(" · ")}</p>
+    <table class="fm-tab">${head}<tbody>${rows}</tbody></table>
+    ${det ? `<details><summary>Détail des 5 derniers matchs (du plus récent au plus ancien)</summary><ul>${det}</ul></details>` : ""}
+    <ul class="fm-notes">${notes.map((x) => `<li>${x}</li>`).join("")}</ul>
+    <p class="small mute">Forme : points des 5 derniers matchs de championnat (victoire 3, nul 1). Dynamique : les mêmes points, le plus récent comptant 5 fois, le plus ancien 1 fois ; une équipe qui gagne ses derniers matchs a une meilleure dynamique qu'une équipe qui les perd, à points égaux. Ces chiffres sont déjà en bonne partie dans les cotes : les chances ProbaFoot n'en tiennent pas compte une seconde fois.${X.src ? " Sources : " + esc(X.src) + "." : ""}</p></section>`;
+}
 function openFiche(i) {
   const m = S.matches[i], F = PF.FORMULAS[S.formula];
   if (!m) return;
-  const p = probsOf(m), odds = hasOdds(m) ? m.odds.map(num) : null;
+  const p = probsOf(m), odds = hasOdds(m) ? m.odds.map(num) : null, X = ficheOf(i);
   const cs = m.crowd ? (() => { const t = m.crowd.reduce((a, b) => a + b, 0) || 1; return m.crowd.map((x) => x / t); })() : null;
   const name = (k) => outcomeName(m, k);
   $("#fm-title").textContent = m.label || `Match ${i + 1}`;
@@ -3854,6 +3937,7 @@ function openFiche(i) {
   if (m.note) notes.push(`Source des cotes : ${esc(m.src || "")}${m.src ? ". " : ""}${esc(m.note.charAt(0).toUpperCase() + m.note.slice(1))}.`);
   $("#fm-body").innerHTML = `<div class="fm-legend"><span><i class="fm-p"></i>Chances ProbaFoot</span>${cs ? `<span><i class="fm-r"></i>Part des joueurs (FDJ)</span>` : ""}</div>${rows}
     <ul class="fm-notes">${notes.map((x) => `<li>${x}</li>`).join("")}</ul>
+    ${X ? ficheStatsHtml(X) : `<p class="small mute fm-st">Classements, forme et dynamique des deux équipes : ${S.officialId ? "pas encore relevés pour ce match (relevé chaque matin pour les grilles FDJ ouvertes)" : "disponibles pour les grilles FDJ chargées depuis la liste des grilles ouvertes"}.</p>`}
     ${S.fdj ? `<p><a class="btn ext" href="${esc(S.fdj)}" target="_blank" rel="noopener noreferrer">Ouvrir la grille sur le site FDJ</a></p>` : ""}
     <p class="small mute">Chances calculées à partir des cotes, marge retirée et recalibrées sur 18${NB}412 matchs (voir « Fiabilité »). Aucun gain n'est garanti.</p>`;
   $("#fm").hidden = false; document.body.style.overflow = "hidden";
