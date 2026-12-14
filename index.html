@@ -3480,11 +3480,19 @@ function closingText(iso) {
   if (isNaN(d)) return "";
   return d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + " à " + d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }).replace(":", " h ");
 }
+// Liste allégée : dès qu'une nouvelle grille d'une formule arrive, la précédente (clôturée) disparaît de la liste.
+// Une grille encore ouverte reste toujours visible, comme celle que suit le bulletin en cours. Les grilles cachées
+// restent dans les données le temps de finir leurs résultats : « Le direct » et « Mes grilles » continuent de les suivre.
+function visibleOfficial(now) {
+  const latest = {};
+  for (const g of S.official) { const k = String(g.cloture); if (!latest[g.formule] || k > latest[g.formule]) latest[g.formule] = k; }
+  return S.official.filter((g) => new Date(g.cloture).getTime() >= now || String(g.cloture) === latest[g.formule] || (S.officialId === g.id && currentOfficial() === g));
+}
 function renderOfficial() {
-  const list = S.official;
+  const now = Date.now();
+  const list = visibleOfficial(now);
   $("#grilles-fdj").hidden = !list.length;
   if (!list.length) return;
-  const now = Date.now();
   $("#official-list").innerHTML = list.map((g) => {
     const closed = new Date(g.cloture).getTime() < now;
     const F = PF.FORMULAS[g.formule];
