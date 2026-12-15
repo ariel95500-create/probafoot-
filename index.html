@@ -1521,8 +1521,10 @@ footer details.method summary{cursor:pointer;font-weight:700;min-height:44px;dis
 
   // ------------------------------------------------------------ grille conseillée avec réglages (nombre de 1, de N, de 2)
   // bounds[k] = [min, max] : nombre de matchs où l'issue k (0 = 1, 1 = N, 2 = 2) est cochée ; une case d'un double
-  // ou d'un triple compte (un double 1N compte pour le 1 et pour le N). Les sept façons de cocher un match sont
-  // permises. Programmation dynamique sur (doubles, triples, nombre de 1 cochés, nombre de N cochés), le nombre de 2
+  // ou d'un triple compte (un double 1N compte pour le 1 et pour le N). bounds[3] (facultatif) = [min, max] de
+  // surprises : matchs où une autre issue que la plus probable est cochée (un double favori + autre issue en est une).
+  // Les sept façons de cocher un match sont permises. Programmation dynamique sur (doubles, triples, nombre de 1
+  // cochés, nombre de N cochés, surprises si elles sont réglées), le nombre de 2
   // s'en déduisant ; chaque état garde aussi les sommes de son meilleur chemin (log chance, log valeur, rareté).
   //  - rang1 : maximise la chance de rang 1 (exact) ;
   //  - un-rang : meilleure grille rang 1 pour chaque nombre de doubles et de triples, puis recherche locale ;
@@ -1543,21 +1545,37 @@ footer details.method summary{cursor:pointer;font-weight:700;min-height:44px;dis
     }));
     const lo = [0, 1, 2].map((k) => Math.max(0, Math.round(bounds[k] ? bounds[k][0] : 0)));
     const hi = [0, 1, 2].map((k) => Math.min(n, Math.round(bounds[k] ? bounds[k][1] : n)));
-    const N1 = n + 1, P = pairs.length, SZ = P * N1 * N1;
+    // Surprises : une dimension de plus, seulement si elles sont réglées (de 0 à hiS : au-delà, l'état est exclu).
+    const sb = bounds[3];
+    const loS = sb ? Math.max(0, Math.round(Number.isFinite(sb[0]) ? sb[0] : 0)) : 0;
+    const hiS = sb ? Math.min(n, Math.round(Number.isFinite(sb[1]) ? sb[1] : n)) : n;
+    const surOn = loS > 0 || hiS < n;
+    // Nombres d'issues suivis. Sans surprises : les nombres de 1 et de N, toujours (leurs états variés donnent aussi
+    // des départs variés à la recherche locale). Avec surprises : seulement les nombres réglés, pour rester rapide (le
+    // nombre de 2 se déduit des deux autres, qu'il faut alors suivre tous les deux) ; un nombre non suivi reste à 0.
+    const con = [0, 1, 2].map((k) => lo[k] > 0 || hi[k] < n), N1 = n + 1;
+    const D0 = !surOn || con[0] || con[2] ? N1 : 1, D1 = !surOn || con[1] || con[2] ? N1 : 1, NS = surOn ? hiS + 1 : 1;
+    const N2 = D0 * D1 * NS, P = pairs.length, SZ = P * N2;
+    const fav = probs.map((p) => p.indexOf(Math.max(...p)));
+    const sur = probs.map((_, i) => OPTS.map((c) => (surOn && c.some((k) => k !== fav[i]) ? 1 : 0)));
     const sh = probs.map((p, i) => (shares && shares[i]) || p);
     const lq = probs.map((p) => OPTS.map((c) => Math.log(Math.max(sumOf(p, c), 1e-300))));
     const lv = probs.map((p, i) => OPTS.map((c) => Math.log(valueOf(p, sh[i], c))));
     const rar = probs.map((p, i) => OPTS.map((c) => -Math.log(Math.max(...c.map((k) => sh[i][k])))));
     const has = OPTS.map((c) => [0, 1, 2].map((k) => (c.includes(k) ? 1 : 0)));
+    const h0 = has.map((x) => (D0 > 1 ? x[0] : 0)), h1 = has.map((x) => (D1 > 1 ? x[1] : 0));
+    // État s = ((paire × D0 + nombre de 1) × D1 + nombre de N) × NS + surprises.
     const okEnd = (s) => {
-      const j = Math.floor(s / (N1 * N1)), c0 = Math.floor(s / N1) % N1, c1 = s % N1, [a, b] = pairs[j];
-      const c2 = n + a + 2 * b - c0 - c1;
-      return c0 >= lo[0] && c1 >= lo[1] && c2 >= lo[2] && c2 <= hi[2];
+      const su = s % NS, r1 = (s - su) / NS, c1 = r1 % D1, r0 = (r1 - c1) / D1, c0 = r0 % D0;
+      if (c0 < lo[0] || c1 < lo[1] || su < loS) return false;
+      if (!con[2]) return true;
+      const [a, b] = pairs[(r0 - c0) / D0], c2 = n + a + 2 * b - c0 - c1;
+      return c2 >= lo[2] && c2 <= hi[2];
     };
     // Programmation dynamique pour un poids w(i, o) ; renvoie les états finaux et de quoi reconstruire.
     function run(w) {
       let val = new Float64Array(SZ).fill(-Infinity), sq = new Float64Array(SZ), sv = new Float64Array(SZ), sr = new Float64Array(SZ);
-      val[pairAt.get(0) * N1 * N1] = 0;
+      val[pairAt.get(0) * N2] = 0;
       const back = [];
       for (let i = 0; i < n; i++) {
         const nv = new Float64Array(SZ).fill(-Infinity), nq = new Float64Array(SZ), nw = new Float64Array(SZ), nr = new Float64Array(SZ);
@@ -1566,13 +1584,13 @@ footer details.method summary{cursor:pointer;font-weight:700;min-height:44px;dis
         for (let s = 0; s < SZ; s++) {
           const v0 = val[s];
           if (v0 === -Infinity) continue;
-          const j = Math.floor(s / (N1 * N1)), c0 = Math.floor(s / N1) % N1, c1 = s % N1;
+          const su = s % NS, r1 = (s - su) / NS, c1 = r1 % D1, r0 = (r1 - c1) / D1, c0 = r0 % D0, j = (r0 - c0) / D0;
           for (let o = 0; o < 7; o++) {
             const j2 = next[j][OPT_KIND[o]];
             if (j2 < 0) continue;
-            const d0 = c0 + has[o][0], d1 = c1 + has[o][1];
-            if (d0 > hi[0] || d1 > hi[1]) continue;
-            const t = (j2 * N1 + d0) * N1 + d1, v = v0 + wi[o];
+            const d0 = c0 + h0[o], d1 = c1 + h1[o], ds = su + sur[i][o];
+            if (d0 > hi[0] || d1 > hi[1] || ds > hiS) continue;
+            const t = ((j2 * D0 + d0) * D1 + d1) * NS + ds, v = v0 + wi[o];
             if (v > nv[t] + 1e-12) { nv[t] = v; nq[t] = sq[s] + lq[i][o]; nw[t] = sv[s] + lv[i][o]; nr[t] = sr[s] + rar[i][o]; bk[t] = s; bo[t] = o; }
           }
         }
@@ -1591,10 +1609,10 @@ footer details.method summary{cursor:pointer;font-weight:700;min-height:44px;dis
       return { q, v, r };
     };
     const feasible = (ch) => {
-      let d = 0, t = 0, cost = 1;
+      let d = 0, t = 0, cost = 1, su = 0;
       const cnt = [0, 0, 0];
-      for (const c of ch) { if (c.length === 2) d++; else if (c.length === 3) t++; cost *= c.length; for (const k of c) cnt[k]++; }
-      return d <= A && t <= Bt && cost <= cap && cnt.every((x, k) => x >= lo[k] && x <= hi[k]);
+      ch.forEach((c, i) => { if (c.length === 2) d++; else if (c.length === 3) t++; cost *= c.length; for (const k of c) cnt[k]++; if (surOn && c.some((k) => k !== fav[i])) su++; });
+      return d <= A && t <= Bt && cost <= cap && cnt.every((x, k) => x >= lo[k] && x <= hi[k]) && su >= loS && su <= hiS;
     };
     // Recherche locale : changer un match, ou deux à la fois (ce qui déplace une case d'un match à l'autre).
     function climb(start, score) {
@@ -1627,27 +1645,27 @@ footer details.method summary{cursor:pointer;font-weight:700;min-height:44px;dis
     for (const [a, b] of pairs) okPair[a * 16 + b] = 1;
     function climbSums(start, mode, limit) {
       const cur = start.map(optIndex);
-      let q = 0, v = 0, r = 0, a = 0, b = 0, c0 = 0, c1 = 0, c2 = 0;
-      cur.forEach((o, i) => { q += lq[i][o]; v += lv[i][o]; r += rar[i][o]; if (OPT_KIND[o] === 1) a++; else if (OPT_KIND[o] === 2) b++; c0 += has[o][0]; c1 += has[o][1]; c2 += has[o][2]; });
+      let q = 0, v = 0, r = 0, a = 0, b = 0, c0 = 0, c1 = 0, c2 = 0, cs = 0;
+      cur.forEach((o, i) => { q += lq[i][o]; v += lv[i][o]; r += rar[i][o]; if (OPT_KIND[o] === 1) a++; else if (OPT_KIND[o] === 2) b++; c0 += has[o][0]; c1 += has[o][1]; c2 += has[o][2]; cs += sur[i][o]; });
       const val = (Q, Vv, Rr) => (mode === "gain" ? (Q < limit ? -Infinity : Vv + MU * Q) : (Rr < limit ? -Infinity : Q));
       let curV = val(q, v, r);
       const M = n * 7, dQ = new Float64Array(M), dV = new Float64Array(M), dR = new Float64Array(M);
-      const dA = new Int8Array(M), dB = new Int8Array(M), d0 = new Int8Array(M), d1 = new Int8Array(M), d2 = new Int8Array(M);
+      const dA = new Int8Array(M), dB = new Int8Array(M), d0 = new Int8Array(M), d1 = new Int8Array(M), d2 = new Int8Array(M), dS = new Int8Array(M);
       for (let guard = 0; guard < 500; guard++) {
         for (let i = 0; i < n; i++)
           for (let o = 0; o < 7; o++) {
             const x = i * 7 + o, old = cur[i];
             dQ[x] = lq[i][o] - lq[i][old]; dV[x] = lv[i][o] - lv[i][old]; dR[x] = rar[i][o] - rar[i][old];
             dA[x] = (OPT_KIND[o] === 1) - (OPT_KIND[old] === 1); dB[x] = (OPT_KIND[o] === 2) - (OPT_KIND[old] === 2);
-            d0[x] = has[o][0] - has[old][0]; d1[x] = has[o][1] - has[old][1]; d2[x] = has[o][2] - has[old][2];
+            d0[x] = has[o][0] - has[old][0]; d1[x] = has[o][1] - has[old][1]; d2[x] = has[o][2] - has[old][2]; dS[x] = sur[i][o] - sur[i][old];
           }
         let bestV = curV, bx = -1, by = -1, bz = -1;
         const test = (x, y, z) => {
-          let A2 = a + dA[x], B2 = b + dB[x], e0 = c0 + d0[x], e1 = c1 + d1[x], e2 = c2 + d2[x], Q = q + dQ[x], Vv = v + dV[x], Rr = r + dR[x];
-          if (y >= 0) { A2 += dA[y]; B2 += dB[y]; e0 += d0[y]; e1 += d1[y]; e2 += d2[y]; Q += dQ[y]; Vv += dV[y]; Rr += dR[y]; }
-          if (z >= 0) { A2 += dA[z]; B2 += dB[z]; e0 += d0[z]; e1 += d1[z]; e2 += d2[z]; Q += dQ[z]; Vv += dV[z]; Rr += dR[z]; }
+          let A2 = a + dA[x], B2 = b + dB[x], e0 = c0 + d0[x], e1 = c1 + d1[x], e2 = c2 + d2[x], eS = cs + dS[x], Q = q + dQ[x], Vv = v + dV[x], Rr = r + dR[x];
+          if (y >= 0) { A2 += dA[y]; B2 += dB[y]; e0 += d0[y]; e1 += d1[y]; e2 += d2[y]; eS += dS[y]; Q += dQ[y]; Vv += dV[y]; Rr += dR[y]; }
+          if (z >= 0) { A2 += dA[z]; B2 += dB[z]; e0 += d0[z]; e1 += d1[z]; e2 += d2[z]; eS += dS[z]; Q += dQ[z]; Vv += dV[z]; Rr += dR[z]; }
           if (A2 < 0 || B2 < 0 || A2 > 15 || B2 > 15 || !okPair[A2 * 16 + B2]) return;
-          if (e0 < lo[0] || e0 > hi[0] || e1 < lo[1] || e1 > hi[1] || e2 < lo[2] || e2 > hi[2]) return;
+          if (e0 < lo[0] || e0 > hi[0] || e1 < lo[1] || e1 > hi[1] || e2 < lo[2] || e2 > hi[2] || eS < loS || eS > hiS) return;
           const w = val(Q, Vv, Rr);
           if (w > bestV + 1e-12) { bestV = w; bx = x; by = y; bz = z; }
         };
@@ -1668,7 +1686,7 @@ footer details.method summary{cursor:pointer;font-weight:700;min-height:44px;dis
         if (bx < 0) break;
         for (const x of [bx, by, bz]) {
           if (x < 0) continue;
-          q += dQ[x]; v += dV[x]; r += dR[x]; a += dA[x]; b += dB[x]; c0 += d0[x]; c1 += d1[x]; c2 += d2[x];
+          q += dQ[x]; v += dV[x]; r += dR[x]; a += dA[x]; b += dB[x]; c0 += d0[x]; c1 += d1[x]; c2 += d2[x]; cs += dS[x];
           cur[Math.floor(x / 7)] = x % 7;
         }
         curV = bestV;
@@ -1715,11 +1733,8 @@ footer details.method summary{cursor:pointer;font-weight:700;min-height:44px;dis
       let best = null, bestV = -1;
       for (let j = 0; j < P; j++) {
         let sj = -1;
-        for (let c0 = 0; c0 < N1; c0++)
-          for (let c1 = 0; c1 < N1; c1++) {
-            const s = (j * N1 + c0) * N1 + c1;
-            if (R1.val[s] > -Infinity && okEnd(s) && (sj < 0 || R1.val[s] > R1.val[sj] + 1e-12)) sj = s;
-          }
+        for (let s = j * N2; s < (j + 1) * N2; s++)
+          if (R1.val[s] > -Infinity && okEnd(s) && (sj < 0 || R1.val[s] > R1.val[sj] + 1e-12)) sj = s;
         if (sj < 0) continue;
         const ch = climb(rebuild(R1, sj), score), v = score(ch);
         if (v > bestV + 1e-15) { bestV = v; best = ch; }
@@ -1759,6 +1774,7 @@ footer details.method summary{cursor:pointer;font-weight:700;min-height:44px;dis
       // Départ supplémentaire : programmation dynamique sur la rareté discrétisée par défaut (contrainte toujours tenue),
       // en ne suivant que les nombres d'issues réglés.
       const binned = (() => {
+        if (surOn) return null; // surprises réglées : les autres départs suffisent (la contrainte y est tenue)
         const cons = [0, 1, 2].filter((k) => lo[k] > 0 || hi[k] < n);
         const tr = cons.length === 3 ? [0, 1] : cons;
         const D = Math.pow(N1, tr.length);
@@ -2790,7 +2806,7 @@ function renderFilters() {
   $("#r-filt").classList.toggle("on", !!t);
   const probs = S.matches.map(probsOf), ex = [0, 1, 2].map((k) => probs.reduce((a, p) => a + p[k], 0));
   const sur = probs.reduce((a, p) => a + 1 - Math.max(...p), 0);
-  $("#r-filt-hint").textContent = `Laissez vide pour ne rien imposer. Grille conseillée : nombre de matchs où l'issue est cochée (un double 1N compte pour le 1 et pour le N). Système : chaque grille jouée respecte ces fourchettes. Surprises (système seulement) : matchs où la grille ne joue pas l'issue la plus probable. En moyenne sur ce bulletin, il sort ${dec1(ex[0])} victoires à domicile, ${dec1(ex[1])} nuls, ${dec1(ex[2])} victoires à l'extérieur et ${dec1(sur)} surprises.`;
+  $("#r-filt-hint").textContent = `Laissez vide pour ne rien imposer. Grille conseillée : nombre de matchs où l'issue est cochée (un double 1N compte pour le 1 et pour le N) ; une surprise est un match où une autre issue que la plus probable est cochée. Système : chaque grille jouée respecte ces fourchettes ; une surprise y est un match où elle ne joue pas l'issue la plus probable. En moyenne sur ce bulletin, il sort ${dec1(ex[0])} victoires à domicile, ${dec1(ex[1])} nuls, ${dec1(ex[2])} victoires à l'extérieur et ${dec1(sur)} surprises.`;
   clearTimeout(filtTimer);
   filtTimer = setTimeout(countFiltered, 250);
 }
@@ -2817,7 +2833,7 @@ function countFiltered() {
     if (mask[x]) { kept++; pk += p; }
     for (let j = variable.length - 1; j >= 0; j--) { if (++d[j] < space.sizes[j]) break; d[j] = 0; }
   }
-  out.innerHTML = kept ? `Vos filtres gardent <b>${fint(kept)}</b> combinaisons sur ${fint(M)}, qui portent <b>${pct(pa > 0 ? pk / pa : 0)}</b> des chances de rang 1 de votre grille complète.` : `<span class="err">Aucune combinaison de vos choix ne passe ces filtres : élargissez-les.</span>`;
+  out.innerHTML = kept ? `Vos filtres gardent <b>${fint(kept)}</b> ${kept > 1 ? "combinaisons" : "combinaison"} sur ${fint(M)}, qui portent <b>${pct(pa > 0 ? pk / pa : 0)}</b> des chances de rang 1 de votre grille complète.` : `<span class="err">Aucune combinaison de vos choix ne passe ces filtres : élargissez-les.</span>`;
 }
 
 function renderReduce() {
@@ -3448,18 +3464,19 @@ function renderHelper() {
   if (document.activeElement !== $("#h-budget")) $("#h-budget").value = S.helper.budget;
   document.querySelectorAll("#h-goal button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.goal === S.helper.goal));
 }
-// ---------------------------------------------------------------- réglages communs : nombre de 1, de N, de 2
+// ---------------------------------------------------------------- réglages communs : nombre de 1, de N, de 2, surprises
 // Une seule série de fourchettes (S.reduce.filters). Grille conseillée : nombre de matchs où l'issue est cochée (une case
-// d'un double ou d'un triple compte). Système : chaque grille jouée. Les deux lectures vont dans le même sens : une grille
-// conseillée qui coche au plus 2 N ne donne que des grilles d'au plus 2 N ; au moins 3 N cochés laisse des grilles à 3 N.
+// d'un double ou d'un triple compte) ; surprises : matchs où une autre issue que la plus probable est cochée. Système :
+// chaque grille jouée. Les deux lectures vont dans le même sens : une grille conseillée qui coche au plus 2 N ne donne
+// que des grilles d'au plus 2 N ; au moins 3 N cochés laisse des grilles à 3 N (de même pour les surprises).
 function persoBounds() {
   const f = activeFilters(), n = S.matches.length;
-  if (!f || f.counts.every((x) => x[0] == null && x[1] == null)) return null;
-  return f.counts.map((x) => [x[0] == null ? 0 : x[0], x[1] == null ? n : x[1]]);
+  if (!f) return null;
+  const rng = (x) => [x[0] == null ? 0 : x[0], x[1] == null ? n : x[1]];
+  return f.counts.map(rng).concat([rng(f.surprises)]);
 }
 function persoText() {
-  const f = activeFilters();
-  return f ? filtersText({ counts: f.counts, surprises: [null, null] }) : "";
+  return filtersText(activeFilters());
 }
 
 function proposeGrid() {

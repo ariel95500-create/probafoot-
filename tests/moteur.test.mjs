@@ -204,3 +204,69 @@ test("archives : erreur des gagnants prévus et matchs comptés une fois", () =>
   const total = archives.reduce((t, a) => t + a.matchs.length, 0);
   assert.ok(s.matches < total, "des matchs figurent dans plusieurs grilles");
 });
+
+// Grille conseillée avec réglages : nombre de cases 1, N, 2 cochées et surprises (matchs où une autre issue que la plus
+// probable est cochée). Énumération de toutes les façons de cocher n matchs, dans la mise et les limites FDJ.
+function meilleureReglee(F, probs, budget, bounds) {
+  const n = probs.length, cap = Math.min(budget, PF.multipleCap(F)), fav = probs.map((p) => p.indexOf(Math.max(...p)));
+  const [l0, h0] = bounds[0], [l1, h1] = bounds[1], [l2, h2] = bounds[2], [ls, hs] = bounds[3];
+  let best = 0;
+  const rec = (i, cost, d, t, c0, c1, c2, su, q) => {
+    if (c0 > h0 || c1 > h1 || c2 > h2 || su > hs) return;
+    if (i === n) { if (c0 >= l0 && c1 >= l1 && c2 >= l2 && su >= ls) best = Math.max(best, q); return; }
+    for (const c of PF.OPTS) {
+      const cost2 = cost * c.length, d2 = d + (c.length === 2), t2 = t + (c.length === 3);
+      if (cost2 > cap || d2 > F.maxD || t2 > F.maxT) continue;
+      rec(i + 1, cost2, d2, t2, c0 + c.includes(0), c1 + c.includes(1), c2 + c.includes(2), su + c.some((k) => k !== fav[i]), q * c.reduce((s, k) => s + probs[i][k], 0));
+    }
+  };
+  rec(0, 1, 0, 0, 0, 0, 0, 0, 1);
+  return best;
+}
+const surprisesDe = (probs, choices) => choices.filter((c, i) => c.some((k) => k !== probs[i].indexOf(Math.max(...probs[i])))).length;
+const chanceRang1 = (probs, choices) => choices.reduce((t, c, i) => t * c.reduce((s, k) => s + probs[i][k], 0), 1);
+
+test("grille conseillée avec surprises : la meilleure parmi celles qui respectent les fourchettes", () => {
+  const cas = [
+    [1, [[0, 7], [0, 7], [0, 7], [1, 4]]], [1, [[0, 7], [0, 7], [0, 7], [3, 3]]], [4, [[0, 7], [0, 7], [0, 7], [1, 2]]],
+    [6, [[0, 7], [1, 3], [0, 7], [2, 5]]], [12, [[2, 7], [0, 7], [1, 7], [0, 2]]], [27, [[0, 7], [0, 7], [0, 7], [4, 7]]],
+    [8, [[0, 7], [0, 7], [0, 7], [0, 0]]], [16, [[0, 5], [0, 3], [0, 7], [1, 7]]],
+  ];
+  for (const [budget, bounds] of cas) {
+    const probs = probsAuHasard(7);
+    const r = PF.suggestConstrained(F7, probs, null, budget, "rang1", bounds);
+    const best = meilleureReglee(F7, probs, budget, bounds);
+    if (best === 0) { assert.ok(r.impossible, `budget ${budget} : impossible attendu`); continue; }
+    assert.ok(!r.impossible, `budget ${budget} : une grille existe`);
+    const su = surprisesDe(probs, r.choices);
+    assert.ok(su >= bounds[3][0] && su <= bounds[3][1], `surprises ${su} hors de ${bounds[3]}`);
+    proche(chanceRang1(probs, r.choices), best, 1e-12, `budget ${budget}, réglages ${JSON.stringify(bounds)}`);
+  }
+});
+
+test("LF7 n°156 à 1 € avec 1 à 4 surprises : une surprise, la plus probable (et aucune sans réglage)", () => {
+  const cotes = [[1.11, 9, 15], [1.58, 3.65, 4.6], [6.3, 4.45, 1.34], [4.6, 4, 1.51], [2.85, 3.3, 2.1], [6.6, 4.45, 1.33], [18, 11, 1.07]];
+  const probs = cotes.map((c) => PF.probsFromOdds(c));
+  const libre = PF.suggestGrid(F7, probs, 1, "rang1");
+  assert.equal(surprisesDe(probs, libre.choices), 0);
+  const r = PF.suggestConstrained(F7, probs, null, 1, "rang1", [[0, 7], [0, 7], [0, 7], [1, 4]]);
+  assert.deepEqual(Array.from(r.choices, (c) => Array.from(c)), [[0], [0], [2], [2], [0], [2], [2]]);
+  assert.equal(r.cost, 1);
+});
+
+test("surprises réglées : respectées par « viser le gain », « gain minimal » et « au moins un rang »", () => {
+  for (let t = 0; t < 4; t++) {
+    const probs = probsAuHasard(15), n = 15;
+    const crowd = probs.map((p) => { const w = p.map((x) => x ** 1.4); const s = w[0] + w[1] + w[2]; return w.map((x) => Math.round((100 * x) / s)); });
+    const shares = PF.crowdShares(crowd), budget = [1, 8, 24, 64][t];
+    const bounds = [[0, n], [0, n], [0, n], [[1, 4], [2, 6], [3, 3], [0, 2]][t]];
+    for (const goal of ["un-rang", "gain", "min-gain"]) {
+      const r = PF.suggestConstrained(F15, probs, shares, budget, goal, bounds, { maxLoss: 0.25, target: 20000 });
+      if (r.impossible) { assert.equal(goal, "min-gain"); continue; }
+      const su = surprisesDe(probs, r.choices);
+      assert.ok(su >= bounds[3][0] && su <= bounds[3][1], `${goal} ${budget} € : surprises ${su} hors de ${bounds[3]}`);
+      assert.ok(r.cost <= budget, "mise dépassée");
+      if (goal === "gain") assert.ok(r.chanceRatio >= 0.75 - 1e-9, "trop de chances perdues");
+    }
+  }
+});
