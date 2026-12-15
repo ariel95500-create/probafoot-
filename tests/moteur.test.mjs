@@ -1,0 +1,153 @@
+// Tests du moteur ProbaFoot : node --test tests/
+// Chaque calcul « exact » est comparé à une énumération directe sur de petits cas ; les grilles conseillées
+// doivent respecter la mise et les limites FDJ ; les données publiées doivent être lisibles.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { chargerMoteur, lireJSON } from "./charger-moteur.mjs";
+
+const PF = chargerMoteur();
+const F7 = PF.FORMULAS.LF7, F15 = PF.FORMULAS.LF15;
+const proche = (a, b, eps = 1e-9, msg) => assert.ok(Math.abs(a - b) <= eps, `${msg || ""} ${a} ≠ ${b}`);
+
+// Générateur fixe : les mêmes cas à chaque passage.
+let graine = 12345;
+const alea = () => ((graine = (graine * 1103515245 + 12345) % 2147483648) / 2147483648);
+const coteAuHasard = () => { const p = [0.2 + alea(), 0.15 + 0.3 * alea(), 0.2 + alea()]; const s = p[0] + p[1] + p[2]; return p.map((x) => +(1 / ((x / s) * 1.08)).toFixed(2)); };
+const probsAuHasard = (n) => Array.from({ length: n }, () => PF.probsFromOdds(coteAuHasard()));
+
+// Toutes les issues de n matchs, avec leur probabilité.
+function* issues(probs) {
+  const n = probs.length, r = new Array(n).fill(0);
+  for (;;) {
+    yield { r: r.slice(), p: r.reduce((t, k, i) => t * probs[i][k], 1) };
+    let i = n - 1;
+    while (i >= 0 && r[i] === 2) r[i--] = 0;
+    if (i < 0) return;
+    r[i]++;
+  }
+}
+
+test("cotes → probabilités : somme 1, marge retirée, ordre conservé", () => {
+  for (let t = 0; t < 200; t++) {
+    const c = coteAuHasard(), p = PF.probsFromOdds(c);
+    proche(p[0] + p[1] + p[2], 1, 1e-12);
+    // L'ordre des cotes est conservé dès que deux issues ne sont pas presque à égalité (le recalibrage ajuste un peu
+    // le nul et la victoire à domicile).
+    const nettes = [[0, 1], [0, 2], [1, 2]].every(([a, b]) => Math.abs(c[a] / c[b] - 1) > 0.08);
+    const ordre = (x) => [0, 1, 2].sort((a, b) => x[a] - x[b]).join("");
+    if (nettes) assert.equal(ordre(p), ordre(c.map((o) => -o)));
+  }
+  const p = PF.probsFromOdds([1.06, 8.2, 15]);
+  proche(p[0], 0.892, 0.002); proche(p[1], 0.077, 0.002); proche(p[2], 0.03, 0.002);
+  assert.equal(PF.probsFromOdds([1.5, 3, null]), null);
+  assert.equal(PF.probsFromOdds([1, 3, 4]), null);
+});
+
+test("loi des bons résultats (Poisson-binomiale) : égale à l'énumération", () => {
+  for (let t = 0; t < 20; t++) {
+    const q = Array.from({ length: 6 }, () => alea());
+    const d = PF.poissonBinomial(q), ref = new Array(7).fill(0);
+    for (let m = 0; m < 64; m++) { let p = 1, k = 0; for (let i = 0; i < 6; i++) if (m >> i & 1) { p *= q[i]; k++; } else p *= 1 - q[i]; ref[k] += p; }
+    ref.forEach((x, k) => proche(d[k], x, 1e-12));
+  }
+});
+
+test("grille multiple : chances exactes (énumération)", () => {
+  const probs = probsAuHasard(7);
+  const choices = [[0], [0, 1], [2], [0, 1, 2], [1, 2], [0], [0, 2]];
+  const st = PF.multipleStats(probs, choices), best = new Array(8).fill(0);
+  for (const { r, p } of issues(probs)) best[r.filter((k, i) => choices[i].includes(k)).length] += p;
+  best.forEach((x, k) => proche(st.best[k], x, 1e-12));
+  assert.equal(st.nGrids, 1 * 2 * 1 * 3 * 2 * 1 * 2);
+});
+
+test("système de grilles simples : chances exactes (énumération)", () => {
+  const probs = probsAuHasard(6);
+  const grids = [[0, 0, 1, 2, 0, 1], [0, 1, 1, 2, 2, 1], [0, 0, 0, 2, 0, 0], [2, 1, 1, 0, 0, 1], [0, 2, 1, 2, 1, 1]];
+  const st = PF.systemStats(probs, grids), best = new Array(7).fill(0);
+  for (const { r, p } of issues(probs)) best[Math.max(...grids.map((g) => g.filter((x, i) => x === r[i]).length))] += p;
+  best.forEach((x, k) => proche(st.best[k], x, 1e-12, `rang ${k}`));
+});
+
+test("grille conseillée « rang 1 » : la meilleure possible, dans la mise et les limites FDJ", () => {
+  for (let t = 0; t < 12; t++) {
+    const probs = probsAuHasard(7), budget = [1, 2, 4, 6, 9, 16, 24, 36, 54, 100, 200, 400][t];
+    const r = PF.suggestGrid(F7, probs, budget, "rang1");
+    assert.ok(r.cost <= Math.min(budget, PF.multipleCap(F7)), "mise dépassée");
+    assert.ok(r.doubles <= F7.maxD && r.triples <= F7.maxT, "limites FDJ");
+    // énumération : pour chaque match, simple (favori), double (deux plus probables) ou triple
+    let best = 0;
+    const tailles = new Array(7).fill(1);
+    const q = probs.map((p) => { const s = p.slice().sort((a, b) => b - a); return [s[0], s[0] + s[1], 1]; });
+    for (let code = 0; code < 3 ** 7; code++) {
+      let c = code, cost = 1, d = 0, tr = 0, v = 1;
+      for (let i = 0; i < 7; i++) { tailles[i] = (c % 3) + 1; c = Math.floor(c / 3); cost *= tailles[i]; if (tailles[i] === 2) d++; if (tailles[i] === 3) tr++; v *= q[i][tailles[i] - 1]; }
+      if (cost <= Math.min(budget, PF.multipleCap(F7)) && d <= F7.maxD && tr <= F7.maxT) best = Math.max(best, v);
+    }
+    proche(PF.pAtLeast(r.stats, F7, 1), best, 1e-12, `budget ${budget}`);
+  }
+});
+
+test("grille « viser le gain » : chances perdues bornées, mise respectée", () => {
+  for (let t = 0; t < 8; t++) {
+    const probs = probsAuHasard(15);
+    const crowd = probs.map((p) => { const w = p.map((x) => x ** 1.4); const s = w[0] + w[1] + w[2]; return w.map((x) => Math.round((100 * x) / s)); });
+    const shares = PF.crowdShares(crowd), budget = [1, 8, 16, 32, 48, 64, 96, 128][t];
+    for (const loss of [0.1, 0.25]) {
+      const g = PF.suggestGain(F15, probs, shares, budget, loss);
+      assert.ok(g.cost <= budget, "mise dépassée");
+      assert.ok(g.chanceRatio >= 1 - loss - 1e-9, "trop de chances perdues");
+    }
+  }
+});
+
+test("regroupement en grilles multiples : chaque combinaison une fois et une seule", () => {
+  const probs = probsAuHasard(8);
+  const { combos } = PF.topCombos(probs, 60);
+  for (const cap of [4, 16, 1e9]) {
+    const packs = PF.packGrids(combos, PF.FORMULAS.LF8, cap);
+    const vus = new Map();
+    for (const u of packs) {
+      assert.ok(u.reduce((t, c) => t * c.length, 1) <= cap, "prix maximal dépassé");
+      const dev = (i, g) => (i === u.length ? [g] : u[i].flatMap((k) => dev(i + 1, g.concat(k))));
+      for (const g of dev(0, [])) { const k = g.join(""); vus.set(k, (vus.get(k) || 0) + 1); }
+    }
+    assert.equal(vus.size, combos.length);
+    for (const g of combos) assert.equal(vus.get(g.join("")), 1);
+  }
+});
+
+test("gains estimés : fourchettes ordonnées, probabilités cohérentes", () => {
+  const probs = probsAuHasard(15);
+  const crowd = probs.map((p) => p.map((x) => Math.round(100 * x)));
+  const choices = probs.map((p, i) => (i < 3 ? [0, 1] : [p.indexOf(Math.max(...p))]));
+  const e = PF.estimateGains(F15, probs, crowd, choices, { stakes: 400000, pactole: 0, samples: 400 });
+  let somme = 0;
+  for (const r of e.rows) { if (!(r.prob > 0)) continue; somme += r.prob; assert.ok(r.p10 <= r.median + 1e-9 && r.median <= r.p90 + 1e-9); }
+  assert.ok(somme <= 1 + 1e-9);
+});
+
+test("résultats d'un tirage", () => {
+  const r = PF.checkResults(F7, [[0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 1]], [0, 0, 0, 0, 0, 0, 1]);
+  assert.equal(r.best, 7); assert.equal(r.rank, 1); assert.deepEqual(Array.from(r.winners), [1, 1]);
+  const a = PF.checkResults(F7, [[1, 1, 1, 1, 1, 1, 1]], [-1, 1, 1, 1, 1, 1, 0]);
+  assert.equal(a.best, 6); assert.equal(a.rank, 2);
+});
+
+test("données publiées : JSON valides et cohérents", () => {
+  const grilles = lireJSON("grilles.json"), archives = lireJSON("archives.json");
+  for (const g of grilles.concat(archives)) {
+    assert.ok(PF.FORMULAS[g.formule], g.id);
+    assert.equal(g.matchs.length, PF.FORMULAS[g.formule].n, g.id);
+    assert.ok(!isNaN(Date.parse(g.cloture)), g.id);
+  }
+  for (const a of archives) {
+    const c = PF.archiveCheck(PF.FORMULAS[a.formule], a);
+    assert.equal(c.n, a.matchs.length, a.id);
+    for (const r of c.ranks) if (r.predWinners != null) assert.ok(Number.isFinite(r.predWinners) && r.predWinners >= 0);
+  }
+  const f = lireJSON("fiabilite.json");
+  assert.equal(f.calibration.reduce((t, b) => t + b.n, 0), 3 * f.matchs);
+  assert.ok(lireJSON("bibliotheque.json").length > 100);
+  lireJSON("manifest.webmanifest");
+});
