@@ -29,5 +29,6 @@ répartition des mises des joueurs, résultats du direct), mis à jour par des t
 Ce site est en phase de test : il n'est pas référencé par les moteurs de recherche.
 
 ProbaFoot est un outil gratuit et indépendant, sans lien avec la FDJ. Loto Foot est une marque de la FDJ.
-Aucun gain n'est garanti. Jouer comporte des risques : endettement, isolement, dépendance.
-Pour être aidé, appelez le 09 74 75 13 13 (appel non surtaxé). Les jeux d'argent sont interdits aux mineurs.
+Aucun gain n'est garanti. Les jeux d'argent et de hasard peuvent être dangereux : pertes d'argent, conflits familiaux,
+addiction… Retrouvez nos conseils sur joueurs-info-service.fr (09 74 75 13 13 - appel non surtaxé).
+Les jeux d'argent sont interdits aux mineurs. Mentions légales et données personnelles : en bas de la page.

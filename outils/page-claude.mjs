@@ -3,7 +3,8 @@
 // Une seule source pour les deux versions. Différences, toutes ici :
 //  - police : chargée chez Google Fonts (seule source de styles admise dans Claude) au lieu des fichiers du site ;
 //  - balises propres au site installable retirées (manifeste, icônes, robots, couleur de thème, service worker) ;
-//  - description → claude:search ; bandeau du haut en <claude-header> (la page garde ses propres boutons).
+//  - description → claude:search ; bandeau du haut en <claude-header> (la page garde ses propres boutons) ;
+//  - mentions légales : hébergement et données personnelles propres à Claude (le site, lui, est chez GitHub Pages).
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -12,6 +13,13 @@ const racine = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 const GOOGLE = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
   '<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">\n';
+
+// Mentions légales de la version Claude : la page y est hébergée par claude.ai et « Mes grilles » suit le compte Claude.
+const HEBERGEMENT_CLAUDE = '<p id="ml-hebergeur"><b>Hébergement</b> : cette version de ProbaFoot est publiée dans Claude (claude.ai), ' +
+  "service d'Anthropic, qui l'héberge selon ses propres conditions.</p>";
+const DONNEES_CLAUDE = '<p id="ml-donnees"><b>Données personnelles</b> : dans Claude, vos grilles enregistrées sont gardées dans votre ' +
+  "espace privé de cette page, lié à votre compte Claude (à défaut, dans ce navigateur), et votre grille en cours dans ce navigateur. " +
+  "La police de caractères est chargée chez Google Fonts. Le reste relève des conditions et de la politique de confidentialité de claude.ai.</p>";
 
 // Remplace exactement une occurrence, sinon s'arrête : une page du site qui a changé de forme doit faire échouer la
 // construction plutôt que produire une page Claude à moitié adaptée.
@@ -31,6 +39,8 @@ export function pageClaude(html) {
   s = une(s, "\nheader.top{", "\nclaude-header.top{", "style du bandeau");
   s = une(s, /<header class="top">([\s\S]*?)<\/header>/, '<claude-header class="top">$1</claude-header>', "bandeau");
   s = une(s, /<style>\.maj\{[\s\S]*?<\/script>\n/, "", "service worker");
+  s = une(s, /<p id="ml-hebergeur">[\s\S]*?<\/p>/, HEBERGEMENT_CLAUDE, "mentions légales : hébergeur");
+  s = une(s, /<p id="ml-donnees">[\s\S]*?<\/p>/, DONNEES_CLAUDE, "mentions légales : données personnelles");
   return s;
 }
 

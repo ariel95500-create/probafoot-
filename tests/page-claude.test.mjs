@@ -27,3 +27,18 @@ test("site : police servie avec le site, rien chez Google", () => {
   const sw = lire("sw.js");
   assert.ok(sw.includes("fonts/schibsted-grotesk-"), "police gardée hors ligne");
 });
+
+test("mentions légales : hébergement et données propres à chaque version, message de mise en garde à jour", () => {
+  for (const h of [site, claude]) {
+    assert.ok(h.includes('id="mentions"') && h.includes("<b>Éditeur</b>"));
+    assert.ok(h.includes("peuvent être dangereux : pertes d'argent, conflits familiaux, addiction"), "message de mise en garde");
+    assert.ok(h.includes("joueurs-info-service.fr") && h.includes("09 74 75 13 13"));
+    assert.ok(!h.includes("Jouer comporte des risques"), "ancien message retiré");
+  }
+  assert.ok(site.includes("GitHub, Inc.") && site.includes("ne charge rien depuis un autre site"));
+  assert.ok(!claude.includes("GitHub, Inc.") && !claude.includes("ne charge rien depuis un autre site"));
+  assert.ok(claude.includes("publiée dans Claude") && claude.includes("chargée chez Google Fonts"));
+  // Le site ne charge vraiment rien d'ailleurs : aucune ressource (src, href de feuille, url(), fetch) hors du site.
+  const externes = [...site.matchAll(/(?:src=|url\(|fetch\(|rel="stylesheet" href=)["']?(https?:)?\/\//g)];
+  assert.equal(externes.length, 0);
+});
