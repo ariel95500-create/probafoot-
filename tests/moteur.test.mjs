@@ -151,3 +151,56 @@ test("données publiées : JSON valides et cohérents", () => {
   assert.ok(lireJSON("bibliotheque.json").length > 100);
   lireJSON("manifest.webmanifest");
 });
+
+// ---------------------------------------------------------------- corrections de décembre 2026
+// LF15 n°103 relevé le lundi 14/12 à 9 h 48 : quatre matchs de Coupe du Roi sans cote (null).
+const LF15_103 = {
+  c: [[1.06, 8.2, 15], [1.42, 4.05, 5.1], [6.3, 4.65, 1.3], [6, 4.45, 1.32], [3.25, 3.3, 1.86], [6.4, 4.65, 1.3], [12, 7.6, 1.09], null, null, null, null, [1.84, 3.3, 3.25], [1.67, 3.7, 3.7], [1.63, 3.7, 3.8], [1.06, 9.8, 19]],
+  r: [[88, 8, 4], [86, 8, 6], [6, 5, 89], [6, 4, 90], [13, 25, 62], [12, 5, 83], [3, 6, 91], [47, 32, 21], [49, 30, 21], [11, 21, 68], [8, 8, 84], [70, 22, 8], [68, 25, 7], [86, 5, 9], [95, 3, 2]],
+};
+
+test("sans cote : chances tirées de la répartition des joueurs, aplaties", () => {
+  const p = PF.probsFromCrowd([8, 8, 84]);
+  proche(p[0] + p[1] + p[2], 1, 1e-12);
+  assert.ok(p[2] > p[0] && p[2] < 0.84 && p[0] > 0.08, "le favori reste favori, en moins écrasant");
+  assert.equal(PF.probsFromCrowd(null), null);
+  assert.equal(PF.probsFromCrowd([10, null, 90]), null);
+  assert.equal(PF.probsFromCrowd([0, 0, 0]), null);
+});
+
+test("matchs sans cote : « viser le gain » ne mise pas sur un écart artificiel", () => {
+  const probs = LF15_103.c.map((c, i) => PF.probsFromOdds(c) || PF.probsFromCrowd(LF15_103.r[i]));
+  // Comme la page : la répartition ne sert à chercher des issues délaissées que sur les matchs qui ont des cotes.
+  const shares = PF.crowdShares(LF15_103.r.map((r, i) => (LF15_103.c[i] ? r : null)));
+  for (const budget of [16, 54]) {
+    const g = PF.suggestGain(F15, probs, shares, budget, 0.25);
+    assert.ok(g.choices[10].includes(2), `Sant Andreu – Valence : ${g.choices[10]}`);
+    assert.ok(g.choices[9].includes(2), `Mirandes – La Corogne : ${g.choices[9]}`);
+    const r1 = PF.suggestGrid(F15, probs, budget, "rang1");
+    assert.ok(r1.choices[10].includes(2));
+  }
+});
+
+test("gains estimés : l'erreur de l'estimation élargit les fourchettes", () => {
+  const probs = probsAuHasard(15);
+  const crowd = probs.map((p) => p.map((x) => Math.round(100 * x)));
+  const choices = probs.map((p) => [p.indexOf(Math.max(...p))]);
+  const a = PF.estimateGains(F15, probs, crowd, choices, { stakes: 400000, pactole: 0, samples: 600, sigma: 0 });
+  const b = PF.estimateGains(F15, probs, crowd, choices, { stakes: 400000, pactole: 0, samples: 600, sigma: 0.8 });
+  const large = (e) => e.rows.filter((r) => r.prob > 0 && r.p10 > 0).map((r) => r.p90 / r.p10);
+  const la = large(a), lb = large(b);
+  assert.ok(la.length && lb.length);
+  assert.ok(lb.reduce((t, x) => t + Math.log(x), 0) > la.reduce((t, x) => t + Math.log(x), 0), "fourchettes plus larges");
+});
+
+test("archives : erreur des gagnants prévus et matchs comptés une fois", () => {
+  const archives = lireJSON("archives.json");
+  const e = PF.gainErrorSigma(archives);
+  assert.ok(e.sigma >= 0.3 && e.sigma <= 1.2);
+  const s = PF.archiveSummary(archives);
+  const distincts = new Set(archives.flatMap((a) => a.matchs.map((m) => `${m.d}|${m.e}`)));
+  assert.equal(s.matches, distincts.size);
+  assert.ok(s.favCorrect <= s.matches && s.favExpected > 0 && s.favSd > 0);
+  const total = archives.reduce((t, a) => t + a.matchs.length, 0);
+  assert.ok(s.matches < total, "des matchs figurent dans plusieurs grilles");
+});
